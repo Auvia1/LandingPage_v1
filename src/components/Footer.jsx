@@ -498,6 +498,11 @@ const Footer = () => (
           <div className="ft-copyright">
             © 2026 NexovAI — All rights reserved
           </div>
+          <div className="ft-badges">
+            <a className="ft-badge" href="/privacy.html">Privacy</a>
+            <a className="ft-badge" href="/terms.html">Terms</a>
+            <a className="ft-badge" href="/data-deletion.html">Data deletion</a>
+          </div>
         </div>
       </div>
     </footer>
