@@ -33,7 +33,7 @@ export default function Making({ ready, children }) {
     const loop = (time) => {
       frame = requestAnimationFrame(loop)
       const dt = Math.min(0.1, Math.max(0, time - before) / 1000); before = time // a frame can be dated before the page finished starting
-      if (!seen) return
+      if (!seen || !box.current) return // one frame can still come after the page has changed
       const want = Math.min(Math.max((scrollY - box.current.offsetTop) / (box.current.offsetHeight - innerHeight), 0), 1) * COUNT
       at += (want - at) * (still ? 1 : 1 - Math.exp(-dt * 7))
       const here = Math.min(COUNT - 1, Math.floor(at + 0.27)); setStep(here)
