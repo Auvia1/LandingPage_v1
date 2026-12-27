@@ -158,7 +158,7 @@ function Prices() {
 export default function Auvia() {
   return (
     <div className="site auvia" id="top">
-      <Head path="/auvia" title="AUVIA: the AI receptionist and EMR for clinics" description="AUVIA answers every patient call, books the visit and keeps records, prescriptions, billing and WhatsApp in one login. Follow one patient from the first call to going home, and see prices." />
+      <Head path="/auvia" title="AUVIA: the AI receptionist and EMR for clinics" />
       <Nav home="#top" logo={<AuviaLogo />} links={[['Calls', '#calls'], ['Clinic', '#emr'], ['Prices', '#prices']]} other={['NexovAI', '/']} />
       <main>
         <Story>

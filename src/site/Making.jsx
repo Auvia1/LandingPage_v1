@@ -28,7 +28,7 @@ export default function Making({ ready, children }) {
     import('./fibres.js').then(({ openFibres }) => { if (!gone) film = openFibres(host.current, (i) => loudness(i * 0.045), '#dde4da') }).catch(() => { if (!gone) setPlain(true) })
     const loop = (time) => {
       frame = requestAnimationFrame(loop)
-      const dt = Math.min(0.1, (time - before) / 1000); before = time
+      const dt = Math.min(0.1, Math.max(0, time - before) / 1000); before = time // a frame can be dated before the page finished starting
       if (!seen) return
       const want = Math.min(Math.max((scrollY - box.current.offsetTop) / (box.current.offsetHeight - innerHeight), 0), 1) * COUNT
       at += (want - at) * (still ? 1 : 1 - Math.exp(-dt * 7))

@@ -45,7 +45,7 @@ export default function Story({ children }) {
 
     const loop = (at) => {
       frame = requestAnimationFrame(loop)
-      const dt = Math.min(0.1, (at - before) / 1000); before = at
+      const dt = Math.min(0.1, Math.max(0, at - before) / 1000); before = at // a frame can be dated before the page finished starting
       if (!seen) return
       if (live.current) {
         if (put !== null && Math.abs(scrollY - put) > 6) { toggle(ID); live.current = false; put = null } // someone scrolled: they take over

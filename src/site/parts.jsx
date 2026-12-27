@@ -7,24 +7,16 @@ import { calls, progress, seek, stop, toggle, useCall } from './sound.js'
 export const LANG = { en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil', kn: 'Kannada', ml: 'Malayalam', bn: 'Bengali', pa: 'Punjabi', mr: 'Marathi', gu: 'Gujarati', or: 'Odia' }
 export const EASE = [0.22, 1, 0.36, 1]
 
-export function Head({ title, description, path }) {
+export function Head({ title, path }) {
   const how = useNavigationType()
   useEffect(() => { // arriving: go to the section in the address, else the top (Back keeps its place). Leaving: hang up.
+    document.querySelector('link[rel=canonical]').href = `https://www.nexovai.in${path}` // phones share this address
     const target = document.getElementById(location.hash.slice(1))
     if (target) target.scrollIntoView({ behavior: 'instant' })
     else if (how === 'PUSH') scrollTo({ top: 0, behavior: 'instant' })
     return stop
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <>
-      <title>{title}</title>
-      <meta name="description" content={description} />
-      <link rel="canonical" href={`https://www.nexovai.in${path}`} />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta property="og:url" content={`https://www.nexovai.in${path}`} />
-    </>
-  )
+  return <title>{title}</title> // the rest of the head is in index.html and auvia.html, where link previews can read it
 }
 
 export const Wordmark = () => <span className="wordmark">Nexov<b>AI</b></span>

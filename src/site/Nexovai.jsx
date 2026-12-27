@@ -57,7 +57,7 @@ export default function Nexovai() {
   const [ready, setReady] = useState(false) // the logo has finished pouring
   return (
     <div className="site nexovai" id="top">
-      <Head path="/" title="NexovAI: AI voice agents, SaaS and custom software" description="NexovAI builds AI voice agents in eleven languages, SaaS products like AUVIA, CRMs and custom software, from the first idea to production. Hear the calls and tell us your idea." />
+      <Head path="/" title="NexovAI: AI voice agents, SaaS and custom software" />
       <Nav home="#top" logo={<LiquidLogo onReady={() => setReady(true)} />} links={[['What we build', '#build'], ['Calls', '#calls'], ['Products', '#products']]} other={['AUVIA', '/auvia']} />
       <main>
         <Making ready={ready}>
