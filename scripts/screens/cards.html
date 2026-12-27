@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>cards</title><style>body{margin:0;background:#dde4da}#h{width:100vw;height:100vh}canvas{display:block;width:100%!important;height:100%!important}</style><div id="h"></div>
+<script type="module">
+// The pictures on the product cards, one at a time: await card('collect')
+import { Mesh, PlaneGeometry, ShadowMaterial } from 'three'
+import { backdrop, place, studio } from '/src/site/studio.js'
+import { arch, phone, screen } from '/src/site/things.js'
+import { openFibres } from '/src/site/fibres.js'
+const host = document.querySelector('#h')
+let last
+window.card = async (name) => {
+  last?.close(); last = null
+  if (name === 'voice') { const f = openFibres(host, (i) => 0.16 + 0.84 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.37 + 1)) ** 1.3, '#dde4da'); last = f; f.render(1, 3); f.render(1, 3); return }
+  const s = studio(host), { renderer, scene, camera } = s; last = s
+  const map = await screen([name === 'collect' ? 'pay' : 'slot'], renderer); map.paint('x', (b) => b.base(name === 'collect' ? 'pay' : 'slot'))
+  scene.background = backdrop('#dde4da', '#f7faf4', [0.7, 0.45])
+  const wall = new Mesh(new PlaneGeometry(20, 20), new ShadowMaterial({ opacity: 0.2, color: '#1d3226' })); wall.position.z = -0.7; wall.receiveShadow = true; scene.add(wall)
+  const p = phone(map.map); scene.add(p); camera.position.z = 5
+  if (name === 'collect') place(p, [0.98, -0.78, 0, -0.16, -0.4, 0.12, 1.85]); else { place(p, [0.36, -0.28, 0, -0.12, -0.36, 0.06, 1.28]) }
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight, false); renderer.render(scene, camera); renderer.render(scene, camera)
+}
+document.body.dataset.ready = 1
+</script>

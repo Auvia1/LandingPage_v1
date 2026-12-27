@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AUVIA story screens</title>
+<!-- The screens and papers in the AUVIA story. shoot.mjs turns each .shot into pictures for the 3D scene. [data-layer] parts are shot on their own so they can move. -->
+<style>
+@font-face { font-family: Urbanist; src: url("/fonts/urbanist.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Sign; src: local("Snell Roundhand"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #b9c2b8; display: flex; flex-wrap: wrap; gap: 60px; padding: 60px; align-items: flex-start; -webkit-font-smoothing: antialiased; }
+.shot { position: relative; overflow: hidden; flex: none; }
+svg { display: block; }
+.ios { width: 393px; height: 852px; font: 400 17px/1.29 -apple-system, "SF Pro Text", system-ui, sans-serif; letter-spacing: -.02em; color: #000; }
+.status { position: absolute; z-index: 3; inset: 0 0 auto; height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0 50px; font-weight: 600; font-size: 17px; }
+.status div { display: flex; gap: 6px; align-items: center; }
+.home { position: absolute; z-index: 4; left: 50%; bottom: 8px; width: 139px; height: 5px; border-radius: 3px; translate: -50%; background: #000; }
+/* phone call */
+.call { color: #fff; background: radial-gradient(120% 60% at 20% 0%, #56866f 0%, transparent 70%), radial-gradient(100% 60% at 100% 60%, #37603a 0%, transparent 75%), linear-gradient(#2c4a3c, #0e2114); }
+.call .who { position: absolute; inset: 156px 0 auto; text-align: center; }
+.call .who p { font-size: 20px; opacity: .72; height: 26px; }
+.call .who h1 { font-weight: 600; font-size: 38px; letter-spacing: -.02em; margin-top: 2px; }
+.keys { position: absolute; inset: auto 40px 66px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 0; justify-items: center; text-align: center; font-size: 14px; }
+.keys i { display: grid; place-items: center; width: 78px; height: 78px; border-radius: 50%; background: rgb(255 255 255 / .19); margin-bottom: 7px; }
+.keys .on i { background: #fff; color: #17301f; }
+.keys .end i { background: #ff3b30; }
+.banner { position: absolute; left: 9px; right: 9px; top: 62px; padding: 13px 15px; border-radius: 25px; background: rgb(243 246 241 / .96); color: #000; display: grid; grid-template-columns: 40px 1fr auto; gap: 0 11px; align-items: center; font-size: 15px; line-height: 1.3; }
+.banner b { font-weight: 600; } .banner time { color: #7a7f79; font-size: 13px; align-self: start; }
+.wa-icon { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(#5ff777, #0cc143); display: grid; place-items: center; }
+/* WhatsApp */
+.wa { background: #efe8de; }
+.wa .paper { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wa header { position: absolute; z-index: 2; inset: 0 0 auto; height: 106px; padding: 56px 14px 0 8px; background: #fff; border-bottom: .5px solid #d9d5cf; display: flex; align-items: center; gap: 9px; }
+.wa header .back { display: flex; align-items: center; gap: 1px; font-size: 17px; }
+.wa header .pic { width: 38px; height: 38px; border-radius: 50%; background: #1b3d22; display: grid; place-items: center; }
+.wa header .name { flex: 1; line-height: 1.2; } .wa header .name b { display: flex; align-items: center; gap: 4px; font-weight: 600; font-size: 17px; } .wa header .name small { font-size: 12.5px; color: #74787a; letter-spacing: 0; }
+.wa header .icons { display: flex; gap: 22px; }
+.wa .thread { position: absolute; inset: 106px 0 84px; padding: 10px 11px; }
+.wa .chip { position: absolute; left: 50%; translate: -50%; padding: 5px 11px; border-radius: 9px; background: #fff; color: #5c6368; font-size: 12.5px; box-shadow: 0 1px .5px rgb(11 20 26 / .1); }
+.msg { position: absolute; width: max-content; max-width: 306px; padding: 6px 9px 7px 10px; border-radius: 12px; font-size: 16.5px; line-height: 21.5px; letter-spacing: -.018em; }
+.msg.in { left: 14px; background: #fff; } .msg.out { right: 14px; background: #d9fdd3; }
+.msg.tail.in::before, .msg.tail.out::before { content: ""; position: absolute; bottom: 0; width: 18px; height: 16px; background: inherit; }
+.msg.tail.in::before { left: -6px; clip-path: path("M18 0V16H0C5 14 6.5 10 6.5 5V0Z"); } .msg.tail.out::before { right: -6px; clip-path: path("M0 0V16H18C13 14 11.5 10 11.5 5V0Z"); }
+.msg b { font-weight: 600; } .msg .t { float: right; margin: 6px 0 -3px 10px; font-size: 11.5px; letter-spacing: 0; color: #667781; display: flex; gap: 3px; align-items: center; }
+.msg .rows { margin: 9px 0; display: grid; gap: 5px; } .msg .rows span { display: flex; gap: 8px; align-items: center; }
+.msg .acts { clear: both; margin: 0 -9px -7px -10px; padding-top: 7px; color: #027eb5; text-align: center; font-size: 16.5px; }
+.msg .acts span { display: flex; justify-content: center; align-items: center; gap: 8px; border-top: .5px solid #e3e3e0; padding: 11px; }
+.msg .file { display: flex; align-items: center; gap: 10px; margin: -1px -4px 5px -5px; padding: 9px 11px; border-radius: 9px; background: #f5f6f4; line-height: 1.25; font-size: 15px; } .msg .file small { color: #667781; font-size: 12px; letter-spacing: 0; }
+.wa footer { position: absolute; z-index: 2; inset: auto 0 0; height: 84px; background: #f6f5f2; display: flex; gap: 13px; padding: 8px 13px; align-items: flex-start; }
+.wa footer .field { flex: 1; height: 36px; border-radius: 18px; background: #fff; border: .5px solid #d3d1cc; display: flex; justify-content: flex-end; align-items: center; padding-right: 9px; } .wa footer svg { margin-top: 6px; } .wa footer .field svg { margin: 0; }
+/* the clinic's own app */
+.app { width: 1180px; height: 820px; background: #eff1ee; color: #0f1e0c; font: 500 16px/1.4 Urbanist, sans-serif; display: grid; grid-template-columns: 84px 1fr; }
+.app aside { background: #0f1e0c; color: #a9c69a; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 26px 0; } .app aside .logo { margin-bottom: 20px; }
+.app aside i { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 16px; } .app aside i.now { background: #d3f04a; color: #12301a; }
+.app main { padding: 26px 30px 30px; display: flex; flex-direction: column; gap: 20px; }
+.top { display: flex; align-items: center; gap: 14px; } .top h1 { font-size: 29px; font-weight: 600; letter-spacing: -.025em; line-height: 1.1; } .top p { color: #636b60; }
+.face { width: 52px; height: 52px; border-radius: 50%; background: #cfe0c5; display: grid; place-items: center; font-weight: 700; color: #27581f; font-size: 18px; }
+.top .gap { flex: 1; } .pill { padding: 8px 15px; border-radius: 99px; background: #fff; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.cols { flex: 1; display: grid; grid-template-columns: 414px 1fr; gap: 20px; min-height: 0; }
+.card { position: relative; background: #fff; border-radius: 26px; padding: 24px 26px; } .card h2 { font-size: 20px; font-weight: 650; letter-spacing: -.015em; }
+.rec { background: #12301a; color: #fff; } .rec .now { display: flex; justify-content: space-between; align-items: center; }
+.rec .say { position: absolute; left: 26px; right: 26px; font-size: 17px; line-height: 1.36; } .rec .say small { display: block; font-size: 14px; color: #a9c69a; margin-bottom: 1px; }
+.row { position: absolute; left: 26px; right: 26px; padding-top: 13px; border-top: 1px solid #e6eae4; display: grid; grid-template-columns: 158px 1fr; font-size: 18px; } .row small { font-size: 15.5px; color: #636b60; padding-top: 2px; }
+.row.slot { color: transparent; } .tag { display: inline-block; padding: 3px 12px; margin-right: 6px; border-radius: 99px; background: #e5efde; color: #1f4419; font-size: 16px; font-weight: 600; }
+.main-btn { position: absolute; right: 26px; bottom: 24px; height: 52px; padding: 0 26px; border-radius: 99px; background: #1b3d22; color: #fff; font-weight: 650; font-size: 17px; display: flex; align-items: center; gap: 9px; }
+.hint { position: absolute; left: 26px; bottom: 38px; color: #636b60; font-size: 15px; }
+.paper-row { position: absolute; left: 26px; right: 26px; height: 58px; display: flex; align-items: center; gap: 14px; font-size: 18px; border-top: 1px solid #e6eae4; } .paper-row .ok { margin-left: auto; color: #2f6a2a; font-weight: 600; font-size: 16px; display: flex; gap: 6px; align-items: center; } .paper-row .miss { margin-left: auto; color: #a45a00; background: #fdf0dc; padding: 5px 13px; border-radius: 99px; font-weight: 650; font-size: 15px; }
+/* paper */
+.a4 { width: 794px; height: 1123px; background: #fdfdfb; color: #16211a; font: 500 17.5px/1.5 Urbanist, sans-serif; padding: 62px 66px; }
+.a4 .head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 22px; border-bottom: 2px solid #1b3d22; } .a4 .head h1 { font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: #1b3d22; } .a4 .head p { font-size: 15px; color: #566259; }
+.a4 h2 { font-size: 25px; font-weight: 700; letter-spacing: -.015em; margin: 28px 0 14px; } .a4 h3 { font-size: 17.5px; font-weight: 700; margin: 21px 0 3px; }
+.who-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 40px; font-size: 17px; } .who-grid span { display: grid; grid-template-columns: 118px 1fr; } .who-grid i { font-style: normal; color: #667167; }
+.a4 table { width: 100%; border-collapse: collapse; font-size: 17.5px; } .a4 th { text-align: left; font-weight: 600; font-size: 15px; color: #667167; padding: 9px 0; border-bottom: 1px solid #cfd6cc; } .a4 td { padding: 12px 0; border-bottom: 1px solid #e6eae3; } .a4 td b { font-weight: 700; } .flag { color: #a3341f; font-weight: 700; }
+/* labels */
+.label { width: 760px; height: 300px; background: #fff; color: #111; font: 600 27px/1.22 Urbanist, sans-serif; padding: 24px 30px; } .label h1 { font-size: 45px; font-weight: 750; letter-spacing: -.02em; line-height: 1; } .label .line { display: flex; justify-content: space-between; } .label svg { width: 100%; height: 96px; margin: 13px 0 9px; }
+.band { width: 1500px; height: 150px; background: linear-gradient(#fff, #f4f6f3); color: #111; font: 600 27px/1.2 Urbanist, sans-serif; display: flex; align-items: center; gap: 40px; justify-content: center; } .band h1 { font-size: 46px; font-weight: 750; letter-spacing: -.02em; line-height: 1.05; } .band svg { height: 92px; width: 330px; }
+.band .bed { font-size: 40px; font-weight: 750; padding: 10px 26px; border-radius: 14px; background: #1b3d22; color: #fff; }
+.member { width: 856px; height: 540px; color: #fff; font: 600 25px/1.3 Urbanist, sans-serif; padding: 46px 50px; background: radial-gradient(90% 120% at 100% 0%, #3f8f7d 0%, transparent 65%), linear-gradient(120deg, #15493f, #0b2a27); } .member h1 { font-size: 34px; font-weight: 700; letter-spacing: -.02em; } .member .no { margin-top: 178px; font-size: 42px; font-weight: 600; letter-spacing: .06em; font-variant-numeric: tabular-nums; } .member .foot { display: flex; gap: 70px; margin-top: 20px; } .member small { display: block; font-size: 19px; opacity: .7; font-weight: 500; }
+.chip-card { position: absolute; right: 50px; top: 50px; }
+.foil { width: 620px; height: 1420px; background: #b9c1bd; color: #1b3d22; font: 700 38px/1.15 Urbanist, sans-serif; display: grid; grid-template-columns: 1fr 1fr; align-content: space-around; justify-items: center; } .foil span { opacity: .82; } .foil small { display: block; font-weight: 500; font-size: 27px; }
+</style></head><body>
+
+<template id="status"><div class="status"><span class="clock"></span><div>
+<svg width="19" height="12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5.2" y="5.5" width="3" height="6.5" rx="1"/><rect x="10.4" y="3" width="3" height="9" rx="1"/><rect x="15.6" width="3" height="12" rx="1"/></svg>
+<svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 2.4c2.3 0 4.4.9 6 2.4.1.1.3.1.4 0l1.2-1.2c.1-.1.1-.3 0-.5A11 11 0 0 0 .9 3.100c-.1.2-.1.4 0 .5l1.200 1.200c.1.1.3.1.4 0a8.700 8.700 0 0 1 6-2.400Zm0 3.900c1.300 0 2.500.5 3.300 1.200.2.2.4.2.5 0l1.200-1.200c.1-.1.1-.3 0-.5a7.200 7.200 0 0 0-10 0c-.1.2-.1.4 0 .5l1.200 1.200c.1.2.3.2.5 0 .8-.7 2-1.200 3.300-1.200Zm2.300 2.700c.1-.1.1-.3 0-.4a3.500 3.500 0 0 0-4.600 0c-.1.1-.1.3 0 .4l2 2.100c.2.1.4.1.6 0l2-2.100Z"/></svg>
+<svg width="27" height="13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2.500" fill="currentColor"/><path d="M25 4.500v4c.8-.3 1.400-1.100 1.400-2s-.6-1.700-1.400-2Z" fill="currentColor" opacity=".45"/></svg>
+</div></div></template>
+
+<section class="shot ios call" id="call" data-clock="7:41"><div class="who"><p></p><h1>City Clinic</h1></div>
+  <div class="keys">
+    <div class="on"><i data-i="volume" ></i>Speaker</div><div><i data-i="video"></i>FaceTime</div><div><i data-i="micoff"></i>Mute</div>
+    <div><i data-i="plus"></i>Add</div><div class="end"><i data-i="end"></i>End</div><div><i data-i="keypad"></i>Keypad</div>
+  </div><div class="home" style="background:#fff"></div>
+  <div class="banner" data-layer="banner"><div class="wa-icon" data-i="wa"></div><div><b>City Clinic</b><br>Your visit is booked, Kiran.</div><time>now</time></div>
+</section>
+
+<section class="shot ios wa" id="chat" data-clock="7:42"><svg class="paper"></svg>
+  <header><span class="back" data-i="back"></span><span class="pic" data-i="arch"></span><span class="name"><b>City Clinic <span data-i="tick"></span></b><small>Business account</small></span><span class="icons"><span data-i="video2"></span><span data-i="phone2"></span></span></header>
+  <div class="thread"><span class="chip" style="top:14px">Today</span>
+    <div class="msg in tail" data-layer="booked" style="top:58px"><b>Your visit is booked</b><br>Hi Kiran, here are your details.<div class="rows"><span><i data-i="doc"></i>Dr. Meera Rao</span><span><i data-i="cal"></i>Thursday, 12 March</span><span><i data-i="clk"></i>9:30 AM</span></div>Please come 10 minutes early. If you need another time, just reply here.<span class="t">7:42 PM</span><div class="acts"><span><i data-i="reply"></i>Change the time</span></div></div>
+    <div class="msg out tail" data-layer="thanks" style="top:364px">That was quick, thank you!<span class="t">7:42 PM <i data-i="read"></i></span></div>
+  </div>
+  <footer><span data-i="plus2"></span><span class="field" data-i="sticker"></span><span data-i="cam"></span><span data-i="mic2"></span></footer><div class="home"></div>
+</section>
+
+<section class="shot ios wa" id="later" data-clock="10:00"><svg class="paper"></svg>
+  <header><span class="back" data-i="back"></span><span class="pic" data-i="arch"></span><span class="name"><b>City Clinic <span data-i="tick"></span></b><small>Business account</small></span><span class="icons"><span data-i="video2"></span><span data-i="phone2"></span></span></header>
+  <div class="thread"><span class="chip" style="top:14px">Saturday</span>
+    <div class="msg in tail" style="top:56px;width:300px"><div class="file"><i data-i="pdf"></i><span>Discharge summary.pdf<br><small>1 page, 84 KB, PDF</small></span></div>Take rest, Kiran, and drink plenty of fluids.<span class="t">4:20 PM</span></div>
+    <div class="msg out tail" style="top:180px">Will do. Thanks to everyone there<span class="t">4:26 PM <i data-i="read"></i></span></div>
+    <span class="chip" style="top:252px">Today</span>
+    <div class="msg in tail" data-layer="reminder" style="top:296px"><b>See you tomorrow</b><br>Hi Kiran, this is a reminder about your follow-up visit.<div class="rows"><span><i data-i="doc"></i>Dr. Meera Rao</span><span><i data-i="cal"></i>Wednesday, 18 March</span><span><i data-i="clk"></i>10:00 AM</span></div><span class="t">10:00 AM</span><div class="acts"><span><i data-i="reply"></i>Change the time</span></div></div>
+  </div>
+  <footer><span data-i="plus2"></span><span class="field" data-i="sticker"></span><span data-i="cam"></span><span data-i="mic2"></span></footer><div class="home"></div>
+</section>
+
+<section class="shot ios wa" id="slot" data-clock="6:12"><svg class="paper"></svg>
+  <header><span class="back" data-i="back"></span><span class="pic" data-i="arch"></span><span class="name"><b>City Clinic <span data-i="tick"></span></b><small>Business account</small></span><span class="icons"><span data-i="video2"></span><span data-i="phone2"></span></span></header>
+  <div class="thread"><span class="chip" style="top:14px">Today</span>
+    <div class="msg out tail" style="top:58px">Is Dr. Meera free on Saturday?<span class="t">6:10 PM <i data-i="read"></i></span></div>
+    <div class="msg in tail" style="top:126px">Yes, she is. Which time suits you?<span class="t">6:10 PM</span><div class="acts"><span><i data-i="reply"></i>10:00 AM</span><span><i data-i="reply"></i>11:30 AM</span></div></div>
+    <div class="msg out tail" style="top:286px">11:30 AM<span class="t">6:11 PM <i data-i="read"></i></span></div>
+    <div class="msg in tail" style="top:336px"><b>You are booked</b><div class="rows"><span><i data-i="doc"></i>Dr. Meera Rao</span><span><i data-i="cal"></i>Saturday, 21 March</span><span><i data-i="clk"></i>11:30 AM</span></div>See you then.<span class="t">6:11 PM</span></div>
+  </div>
+  <footer><span data-i="plus2"></span><span class="field" data-i="sticker"></span><span data-i="cam"></span><span data-i="mic2"></span></footer><div class="home"></div>
+</section>
+
+<section class="shot ios wa" id="pay" data-clock="4:35"><svg class="paper"></svg>
+  <header><span class="back" data-i="back"></span><span class="pic" data-i="arch"></span><span class="name"><b>City Clinic <span data-i="tick"></span></b><small>Business account</small></span><span class="icons"><span data-i="video2"></span><span data-i="phone2"></span></span></header>
+  <div class="thread"><span class="chip" style="top:14px">Today</span>
+    <div class="msg in tail" style="top:58px"><b>Your bill, ₹1,200</b><br>Hi Rahul, here is the link for your last visit, as we discussed on the call.<span class="t">4:32 PM</span><div class="acts"><span><i data-i="reply"></i>Pay ₹1,200</span></div></div>
+    <div class="msg out tail" style="top:240px">Paid. Sorry, I forgot!<span class="t">4:34 PM <i data-i="read"></i></span></div>
+    <div class="msg in tail" style="top:292px">No problem, thank you. We have received it.<span class="t">4:34 PM</span></div>
+  </div>
+  <footer><span data-i="plus2"></span><span class="field" data-i="sticker"></span><span data-i="cam"></span><span data-i="mic2"></span></footer><div class="home"></div>
+</section>
+
+<section class="shot app" id="scribe"><aside><span class="logo" data-i="arch2"></span><i data-i="a-cal"></i><i data-i="a-users"></i><i class="now" data-i="a-steth"></i><i data-i="a-flask"></i><i data-i="a-bed"></i><i data-i="a-file"></i></aside>
+  <main><div class="top"><span class="face">KV</span><div><h1>Kiran Varma</h1><p>34, male. Visit at 9:30 AM with Dr. Meera Rao</p></div><span class="gap"></span><span class="pill">No known allergies</span><span class="pill">101.4 °F</span></div>
+    <div class="cols"><div class="card rec"><div class="now"><h2>AI scribe</h2><span>Listening</span></div>
+      <p class="say" data-layer="say1" style="top:208px"><small>Doctor</small>So, what’s been going on?</p>
+      <p class="say" data-layer="say2" style="top:278px"><small>Patient</small>It’s this fever, doctor. Since Sunday. And I feel really weak.</p>
+      <p class="say" data-layer="say3" style="top:372px"><small>Doctor</small>Any vomiting? Any bleeding?</p>
+      <p class="say" data-layer="say4" style="top:442px"><small>Patient</small>Some vomiting, yesterday. No bleeding.</p>
+      <p class="say" data-layer="say5" style="top:536px"><small>Doctor</small>Let’s get your blood tested right away.</p></div>
+    <div class="card"><h2>Consultation note</h2><p style="color:#636b60;margin-top:2px">Draft for Dr. Meera Rao to check</p>
+      <div class="row" data-layer="note1" style="top:104px"><small>Complaint</small><span>Fever since Sunday, with weakness</span></div>
+      <div class="row" data-layer="note2" style="top:166px"><small>Vomiting</small><span>Yes, yesterday</span></div>
+      <div class="row" data-layer="note3" style="top:228px"><small>Bleeding</small><span>None</span></div>
+      <div class="row" data-layer="note4" style="top:290px"><small>Tests</small><span><span class="tag">Blood count</span><span class="tag">Dengue NS1</span></span></div>
+      <div class="row" data-layer="note5" style="top:360px"><small>Next</small><span>See the report today, then decide</span></div>
+      <span class="hint">Nothing is saved until you check it</span><span class="main-btn"><i data-i="a-check"></i>Check and save</span></div></div></main>
+</section>
+
+<section class="shot app" id="claim"><aside><span class="logo" data-i="arch2"></span><i data-i="a-cal"></i><i data-i="a-users"></i><i data-i="a-steth"></i><i data-i="a-flask"></i><i data-i="a-bed"></i><i class="now" data-i="a-file"></i></aside>
+  <main><div class="top"><span class="face">KV</span><div><h1>Claim for Kiran Varma</h1><p>Arohan Health Insurance, policy ending 4821</p></div><span class="gap"></span><span class="pill">Bed 12</span></div>
+    <div class="cols" style="grid-template-columns: 1fr 1fr"><div class="card"><h2>Papers</h2>
+      <div class="paper-row" style="top:74px"><i data-i="a-page"></i>Admission note<span class="ok"><i data-i="a-check"></i>Read</span></div>
+      <div class="paper-row" style="top:132px"><i data-i="a-page"></i>Blood report<span class="ok"><i data-i="a-check"></i>Read</span></div>
+      <div class="paper-row" style="top:190px"><i data-i="a-page"></i>Doctor’s advice<span class="ok"><i data-i="a-check"></i>Read</span></div>
+      <div class="paper-row" style="top:248px"><i data-i="a-page"></i>Estimate of the bill<span class="ok"><i data-i="a-check"></i>Read</span></div>
+      <div class="paper-row" data-layer="missing" style="top:306px"><i data-i="a-page"></i>Member ID card<span class="miss">Missing</span></div>
+      <div class="paper-row" data-layer="found" style="top:306px"><i data-i="a-page"></i>Member ID card<span class="ok"><i data-i="a-check"></i>Read</span></div>
+      </div>
+    <div class="card"><h2>Filled in from his record</h2>
+      <div class="row" style="top:74px"><small>Diagnosis</small><span>Dengue fever</span></div><div class="row" style="top:134px"><small>ICD-10 code</small><span>A97.9</span></div><div class="row" style="top:194px"><small>Admitted</small><span>Thursday, 12 March</span></div><div class="row" style="top:254px"><small>Expected stay</small><span>2 days, general ward</span></div><div class="row" style="top:314px"><small>Doctor</small><span>Dr. Meera Rao</span></div><div class="row" style="top:374px"><small>Estimate</small><span>₹24,600</span></div>
+      <span class="hint" data-layer="wait">One paper to go</span><span class="main-btn" data-layer="send">Send claim</span><span class="main-btn" data-layer="sent" style="background:#d3f04a;color:#12301a"><i data-i="a-check"></i>Sent to the insurer</span></div></div></main>
+</section>
+
+<section class="shot a4" id="report"><div class="head"><div><h1>City Clinic</h1><p>Laboratory</p></div><p style="text-align:right">Report CC-2207<br>Thursday, 12 March, 11:40 AM</p></div>
+  <h2>Blood report</h2><div class="who-grid"><span><i>Patient</i>Kiran Varma</span><span><i>Age and sex</i>34, male</span><span><i>Doctor</i>Dr. Meera Rao</span><span><i>Taken at</i>10:05 AM</span></div>
+  <table style="margin-top:30px"><tr><th>Test</th><th>Result</th><th>Usual range</th></tr>
+  <tr><td><b>Dengue NS1 antigen</b></td><td class="flag">Positive</td><td>Negative</td></tr><tr><td><b>Platelet count</b></td><td class="flag">1,18,000 per µL, low</td><td>1,50,000 to 4,10,000</td></tr><tr><td>Haemoglobin</td><td>14.2 g/dL</td><td>13.0 to 17.0</td></tr><tr><td>White cells</td><td class="flag">3,600 per µL, low</td><td>4,000 to 10,000</td></tr><tr><td>Haematocrit</td><td>43%</td><td>40 to 50</td></tr></table>
+  <h3 style="margin-top:34px">Remarks</h3><p>Please read together with the patient’s symptoms.</p></section>
+
+<section class="shot a4" id="summary"><div class="head"><div><h1>City Clinic</h1><p>General ward, bed 12</p></div><p style="text-align:right">Drafted by AUVIA<br>For the doctor to check and sign</p></div>
+  <h2>Discharge summary</h2><div class="who-grid"><span><i>Patient</i>Kiran Varma</span><span><i>Age and sex</i>34, male</span><span><i>Admitted</i>Thursday, 12 March</span><span><i>Going home</i>Saturday, 14 March</span></div>
+  <h3>Diagnosis</h3><p>Dengue fever, without warning signs at discharge.</p><h3>What happened</h3><p>Came with fever since Sunday, weakness and vomiting. NS1 was positive and platelets were 1,18,000. Given fluids and paracetamol. No fever for the last 24 hours, eating well.</p>
+  <h3>On going home</h3><p>Platelets 1,46,000 and rising. Temperature 98.4 °F, blood pressure 118/76.</p>
+  <h3>At home</h3><p>Paracetamol 650 mg only if there is fever. Plenty of fluids and rest. Come back at once for bleeding, stomach pain or repeated vomiting.</p>
+  <h3>Next visit</h3><p>Wednesday, 18 March, 10:00 AM, with a repeat blood count.</p>
+  <p data-layer="sign" style="position:absolute;left:446px;bottom:140px;width:max-content;font:400 50px/70px 'Snell Roundhand','Savoye LET',cursive;color:#1b2f7a;white-space:nowrap">Meera Rao</p>
+  <div style="position:absolute;right:66px;bottom:74px;width:290px;border-top:1.5px solid #16211a;padding-top:9px"><b style="font-weight:700">Dr. Meera Rao</b><br><span style="color:#667167">General physician</span></div></section>
+
+<section class="shot label" id="label"><div class="line"><h1>Kiran Varma</h1><span>34 M</span></div><svg class="bars" data-seed="7"></svg><div class="line"><span>CC-10482</span><span>EDTA, 3 mL</span></div><div class="line" style="font-weight:500"><span>Blood count, Dengue NS1</span><span>12 Mar, 10:05</span></div></section>
+<section class="shot band" id="band"><svg class="bars" data-seed="7"></svg><div class="mid"><h1>Kiran Varma</h1>34 M, CC-10482</div><span class="bed">Bed 12</span><div style="font-weight:500">Dr. Meera Rao<br>No known allergies</div></section>
+<section class="shot member" id="member"><h1>Arohan Health Insurance</h1><small>Member ID card</small><svg class="chip-card" width="96" height="74" viewBox="0 0 96 74"><rect width="96" height="74" rx="13" fill="#d9c98e"/><path d="M0 25H32V49H0M96 25H64V49H96M32 0V74M64 0V74" fill="none" stroke="#8d7d45" stroke-width="2.500"/></svg><p class="no">XXXX XXXX 4821</p><div class="foot"><span><small>Member</small>Kiran Varma</span><span><small>Valid to</small>03 / 28</span></div></section>
+<section class="shot foil" id="foil"></section>
+
+<script type="module" src="./parts.js"></script>
+</body></html>

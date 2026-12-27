@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>fibres</title><style>body{margin:0;background:#dde4da}#h{width:100vw;height:100vh}canvas{display:block;width:100%;height:100%}</style><div id="h"></div>
+<script type="module">
+import { openFibres } from '/src/site/fibres.js'
+import calls from '/src/site/calls.json'
+const env = calls.home.env
+window.film = openFibres(document.querySelector('#h'), (i) => (env[60 - i] ?? 0) / 99, '#dde4da')
+window.at = (s, t = 3) => { film.render(s, t); return s }; at(0)
+</script>

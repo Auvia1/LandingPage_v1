@@ -1,0 +1,188 @@
+import { useEffect, useId, useMemo, useState } from 'react'
+import { Link, useNavigationType } from 'react-router-dom'
+import { motion, useTransform } from 'motion/react'
+import { Pause, Play } from 'lucide-react'
+import { calls, progress, seek, stop, toggle, useCall } from './sound.js'
+
+export const LANG = { en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil', kn: 'Kannada', ml: 'Malayalam', bn: 'Bengali', pa: 'Punjabi', mr: 'Marathi', gu: 'Gujarati', or: 'Odia' }
+export const EASE = [0.22, 1, 0.36, 1]
+
+export function Head({ title, description, path }) {
+  const how = useNavigationType()
+  useEffect(() => { // arriving: go to the section in the address, else the top (Back keeps its place). Leaving: hang up.
+    const target = document.getElementById(location.hash.slice(1))
+    if (target) target.scrollIntoView({ behavior: 'instant' })
+    else if (how === 'PUSH') scrollTo({ top: 0, behavior: 'instant' })
+    return stop
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <>
+      <title>{title}</title>
+      <meta name="description" content={description} />
+      <link rel="canonical" href={`https://www.nexovai.in${path}`} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={`https://www.nexovai.in${path}`} />
+    </>
+  )
+}
+
+export const Wordmark = () => <span className="wordmark">Nexov<b>AI</b></span>
+
+export const AuviaLogo = () => (
+  <svg className="auvia-logo" viewBox="0 0 841 212" role="img" aria-label="AUVIA" fill="currentColor">
+    <g transform="translate(-30 -22)">
+      <path d="M30 212V120A98 98 0 0 1 226 120V212A22 22 0 0 1 182 212V120A54 54 0 0 0 74 120V212A22 22 0 0 1 30 212Z" />
+      <circle className="logo-dot" cx="128" cy="158" r="27" />
+    </g>
+    <path transform="translate(268 41) scale(1.354)" d="M13.38 91.88L50.38 9.88A7 7 0 0 0 37.62 4.12L0.62 86.12A7 7 0 0 0 13.38 91.88ZM37.62 9.88L74.62 91.88A7 7 0 0 0 87.38 86.12L50.38 4.12A7 7 0 0 0 37.62 9.88ZM23 66L65 66A7 7 0 0 0 65 52L23 52A7 7 0 0 0 23 66ZM105 7A7 7 0 0 1 119 7V58A24 24 0 0 0 167 58V7A7 7 0 0 1 181 7V58A38 38 0 0 1 105 58ZM197.59 9.81L233.59 91.81A7 7 0 0 0 246.41 86.19L210.41 4.19A7 7 0 0 0 197.59 9.81ZM246.41 91.81L282.41 9.81A7 7 0 0 0 269.59 4.19L233.59 86.19A7 7 0 0 0 246.41 91.81ZM302 7L302 89A7 7 0 0 0 316 89L316 7A7 7 0 0 0 302 7ZM348.38 91.88L385.38 9.88A7 7 0 0 0 372.62 4.12L335.62 86.12A7 7 0 0 0 348.38 91.88ZM372.62 9.88L409.62 91.88A7 7 0 0 0 422.38 86.12L385.38 4.12A7 7 0 0 0 372.62 9.88ZM358 66L400 66A7 7 0 0 0 400 52L358 52A7 7 0 0 0 358 66Z" />
+  </svg>
+)
+
+export function Nav({ home, logo, links, other }) {
+  const [past, setPast] = useState(false)
+  useEffect(() => {
+    const look = () => setPast(scrollY > 60)
+    look()
+    addEventListener('scroll', look, { passive: true })
+    return () => removeEventListener('scroll', look)
+  }, [])
+  return (
+    <header className={`nav ${past ? 'nav-past' : ''}`}>
+      <a className="nav-home" href={home} aria-label="Back to top">{logo}</a>
+      <nav aria-label="Main">
+        {links.map(([name, to]) => <a key={to} href={to}>{name}</a>)}
+        <Link to={other[1]}>{other[0]}</Link>
+      </nav>
+      <a className="btn btn-nav" href="#demo">Book a demo</a>
+    </header>
+  )
+}
+
+export function PlayButton({ id, name, className = '' }) {
+  const { playing } = useCall(id)
+  return (
+    <button type="button" className={`play ${className}`} onClick={() => toggle(id)} aria-label={`${playing ? 'Pause' : 'Play'} ${name}`}>
+      {playing ? <Pause fill="currentColor" strokeWidth={0} /> : <Play fill="currentColor" strokeWidth={0} />}
+    </button>
+  )
+}
+
+/** The call's own loudness as bars. The played part is brighter, and dragging moves through the call. */
+export function Wave({ id, name, bars = 56 }) {
+  const { loaded } = useCall(id)
+  const gradient = useId()
+  const heights = useMemo(() => {
+    const { env } = calls[id], step = env.length / bars
+    return Array.from({ length: bars }, (_, i) => {
+      const part = env.slice(Math.floor(i * step), Math.max(Math.floor(i * step) + 1, Math.floor((i + 1) * step)))
+      return 5 + (part.reduce((a, b) => a + b, 0) / part.length / 99) ** 1.5 * 95
+    })
+  }, [id, bars])
+  const played = useTransform(progress, (p) => (loaded ? p * bars * 5 : 0))
+  const [at, setAt] = useState(0)
+  useEffect(() => progress.on('change', (p) => loaded && setAt(Math.round(p * 100))), [loaded])
+  const drawing = heights.map((h, i) => <rect key={i} x={i * 5 + 1} y={(100 - h) / 2} width="3" height={h} rx="1.5" />)
+  return (
+    <div className="wave">
+      <svg viewBox={`0 0 ${bars * 5} 100`} preserveAspectRatio="none" aria-hidden="true">
+        <clipPath id={gradient}><motion.rect x="0" y="0" height="100" style={{ width: played }} /></clipPath>
+        <g className="wave-all">{drawing}</g>
+        <g className="wave-played" clipPath={`url(#${gradient})`}>{drawing}</g>
+      </svg>
+      <input type="range" min="0" max="100" value={loaded ? at : 0} onChange={(e) => seek(id, e.target.value / 100)} aria-label={`Position in ${name}`} />
+    </div>
+  )
+}
+
+/** Every line of a call. While it plays, the lines light up as they are spoken. */
+export function Lines({ id, names = { a: 'Agent', c: 'Caller' } }) {
+  const { loaded, turn, failed } = useCall(id)
+  return (
+    <ol className="lines">
+      {calls[id].turns.map((t, i) => (
+        <li key={i} className={`line line-${t.who} ${loaded && !failed ? (i === turn ? 'now' : i > turn ? 'later' : 'said') : ''}`}>
+          <span className="line-who">{names[t.who]}</span>
+          <p lang={t.lang}>{t.text}</p>
+          {t.en && <p className="line-en">{t.en}</p>}
+        </li>
+      ))}
+      {failed && <li className="line-error" role="alert">This clip did not load. Check your connection and press play again.</li>}
+    </ol>
+  )
+}
+
+export const length = (id) => { const s = Math.round(calls[id].secs); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
+
+/** One orchestrated entrance, for the first screen only. */
+export const rise = (delay = 0) => ({
+  initial: { opacity: 0, y: 26, filter: 'blur(10px)' },
+  animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+  transition: { duration: 1.1, delay, ease: EASE },
+})
+
+export function DemoForm({ endpoint, fields, children }) {
+  const [state, setState] = useState('ready') // ready, sending, sent, failed
+  async function send(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    setState('sending')
+    try {
+      const reply = await fetch(endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) })
+      if (!reply.ok) throw new Error(reply.status)
+      setState('sent')
+    } catch {
+      setState('failed')
+    }
+  }
+  if (state === 'sent') return (
+    <div className="form form-sent" role="status">
+      <h3>We have your message.</h3>
+      <p>We will call or write back to arrange the demo.</p>
+    </div>
+  )
+  return (
+    <form className="form" onSubmit={send}>
+      {children}
+      {fields.map(({ name, label, ...input }) => (
+        <label key={name} className={`field ${input.rows ? 'field-wide' : ''}`}>
+          <span>{label}{!input.required && <small> (optional)</small>}</span>
+          {input.rows ? <textarea name={name} {...input} /> : <input name={name} {...input} />}
+        </label>
+      ))}
+      <div className="form-end">
+        <button className="btn btn-dark" disabled={state === 'sending'}>{state === 'sending' ? 'Sending' : 'Book a demo'}</button>
+        {state === 'failed' && <p role="alert">It did not send. Try again, or email <a href="mailto:nexovai12@gmail.com">nexovai12@gmail.com</a>.</p>}
+      </div>
+    </form>
+  )
+}
+
+export const Contact = () => (
+  <address>
+    <a href="mailto:nexovai12@gmail.com">nexovai12@gmail.com</a>
+    <a href="tel:+917993357555">+91 79933 57555</a>
+    <span>Hyderabad, Telangana</span>
+  </address>
+)
+
+export function Footer({ mark, columns }) {
+  return (
+    <footer className="footer">
+      <div className="footer-top">
+        {columns.map(([title, links]) => (
+          <div key={title}>
+            <h3>{title}</h3>
+            {links.map(([name, to]) => (to.startsWith('/') && !to.includes('.') ? <Link key={name} to={to}>{name}</Link>
+              : <a key={name} href={to} {...(to.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}>{name}</a>))}
+          </div>
+        ))}
+      </div>
+      <div className="footer-mark" aria-hidden="true">{mark}</div>
+      <p className="footer-end">© 2026 NexovAI</p>
+    </footer>
+  )
+}
+
+export const FOLLOW = ['Follow', [['LinkedIn', 'https://www.linkedin.com/company/nexovai1/'], ['Instagram', 'https://www.instagram.com/nexovai_pvt_limited/']]]
+export const LEGAL = ['Legal', [['Privacy', '/privacy.html'], ['Terms', '/terms.html'], ['Data deletion', '/data-deletion.html']]]

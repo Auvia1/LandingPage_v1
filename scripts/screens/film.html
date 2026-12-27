@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>film</title><style>body{margin:0;background:#dde4da}#h{width:100vw;height:100vh}canvas{display:block;width:100%!important;height:100%!important}</style><div id="h"></div>
+<script type="module">
+import { openStory } from '/src/site/story.js'
+import calls from '/src/site/calls.json'
+window.film = await openStory(document.querySelector('#h'), calls.journey); window.at = (t) => { film.render(t); return t }
+// a strip of moments in one picture, to judge the movement between scenes
+window.strip = (times, cols = 4, w = 360) => {
+  const src = document.querySelector('#h canvas'), h = Math.round(w * innerHeight / innerWidth), c = document.createElement('canvas')
+  c.width = cols * w; c.height = Math.ceil(times.length / cols) * h; const g = c.getContext('2d'); g.font = '14px sans-serif'
+  times.forEach((t, i) => { film.render(t); const x = (i % cols) * w, y = Math.floor(i / cols) * h; g.drawImage(src, x, y, w - 2, h - 2); g.fillStyle = '#c00'; g.fillText(t, x + 6, y + 16) })
+  c.style.cssText = 'position:fixed;inset:0;z-index:9;width:100vw!important;height:auto!important'; c.id = 'strip'; document.querySelector('#strip')?.remove(); document.body.append(c); return times.length
+}
+document.body.dataset.ready = 1
+</script>

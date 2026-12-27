@@ -1,0 +1,4 @@
+{ "version": "0.0.1", "configurations": [
+  { "name": "site", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "5188", "--strictPort", "--open", "false"], "port": 5188 },
+  { "name": "site-built", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "preview", "--port", "5189", "--strictPort", "--open", "false"], "port": 5189 }
+] }

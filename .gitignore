@@ -44,3 +44,6 @@ coverage/
 # OS files
 Thumbs.db
 .DS_Store
+
+# raw voice takes, see scripts/build_calls.py
+.voice/

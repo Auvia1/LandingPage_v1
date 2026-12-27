@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>lab</title><style>body{margin:0;background:#dfe5dc}#h{width:100vw;height:100vh}canvas{display:block;width:100%!important;height:100%!important}</style><div id="h"></div>
+<script type="module">
+import { Mesh, PlaneGeometry, ShadowMaterial } from 'three'
+import { studio, backdrop, place } from '/src/site/studio.js'
+import * as T from '/src/site/things.js'
+const s = studio(document.querySelector('#h')), { renderer, scene, camera } = s
+scene.background = backdrop('#dfe5dc', '#f6f9f4')
+const wall = new Mesh(new PlaneGeometry(20, 20), new ShadowMaterial({ opacity: .2, color: '#20342a' })); wall.position.z = -.9; wall.receiveShadow = true; scene.add(wall)
+const f = (n) => T.flat(n, renderer)
+const scr = await T.screen(['scribe'], renderer); scr.paint('x', (b) => { b.base('scribe'); for (const l of Object.keys(T.places?.scribe?.layers ?? {})) b.part('scribe', l) })
+const all = { tablet: T.tablet(scr.map), tube: T.tube(), blister: T.blister(await f('foil')), card: T.card(await f('member')), sheet: T.sheet(await f('report')), pen: T.pen(), arch: T.arch('#e9efe5'), strip: T.strip(await f('label'), await f('band')) }
+for (const o of Object.values(all)) scene.add(o)
+all.strip.userData.shape({ long: .86, tall: .34, across: 1 / .172 })
+window.go = (poses, z = 5.2, bend) => { if (bend) all.strip.userData.shape(bend); for (const [n, o] of Object.entries(all)) { o.visible = !!poses[n]; if (poses[n]) place(o, poses[n]) } camera.position.set(0, 0, z); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); renderer.render(scene, camera) }
+document.body.dataset.ready = 1
+</script>

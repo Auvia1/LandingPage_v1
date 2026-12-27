@@ -1,0 +1,130 @@
+"""The words of every call on the website. scripts/build_calls.py turns them into sound.
+
+A line is (who, language, voice, words, seconds of silence before it). Options: say = how it is spelled for the voice,
+en = the English under it, scene = the step of the patient journey it opens, room = heard in a room and not on the phone,
+ping = a message sound, that many seconds after the line starts.
+"""
+AUVIA, AUVIA_HI, AUVIA_TE = "ishita_en_medical", "kavya_hi_conversational", "kavitha_te_conversation"
+KIRAN, DOCTOR, NURSE, DESK, MOTHER = "sunny_en_social", "shalini_en_companion", "zarina_en_conversation", "ritu_en_medical", "zarina_en_conversation"
+
+
+def L(who, lang, voice, text, gap=.35, **more):
+    return dict(who=who, lang=lang, voice=voice, text=text, gap=gap, **more)
+
+
+CALLS = {
+    # AUVIA: one patient, from the first ring to the follow-up
+    "journey": [
+        L("a", "en", AUVIA, "City Clinic, good evening! This is AUVIA. How can I help you?", 2.9, say="City Clinic, good evening! This is Aaviya. How can I help you?", scene="call"),
+        L("c", "en", KIRAN, "Hi, um... I've had a fever for four days now. It's just not going down.", .5),
+        L("a", "en", AUVIA, "Oh, four days, that's a while. Dr. Meera Rao is in tomorrow morning. Would 9:30 work for you?", .3, say="Oh, four days, that's a while. Doctor Meera Rao is in tomorrow morning. Would nine thirty work for you?"),
+        L("c", "en", KIRAN, "Nine thirty... yeah, yeah, that works.", .45),
+        L("a", "en", AUVIA, "Lovely. And your name, please?", .2),
+        L("c", "en", KIRAN, "Kiran. Kiran Varma.", .4),
+        L("a", "en", AUVIA, "Thank you, Kiran. You're booked for 9:30, and I've just sent it to you on WhatsApp.", .35, say="Thank you, Kiran. You're booked for nine thirty, and I've just sent it to you on WhatsApp.", scene="whatsapp", ping=3.6),
+        L("c", "en", KIRAN, "Oh, that was quick. Thank you!", .55),
+        L("d", "en", DOCTOR, "Hi Kiran, come, have a seat. So, what's been going on?", 2.3, scene="consult", room=1),
+        L("c", "en", KIRAN, "It's this fever, doctor. Since Sunday. And I feel... really weak.", .4, room=1),
+        L("d", "en", DOCTOR, "Okay. Any vomiting? Any bleeding?", .35, room=1),
+        L("c", "en", KIRAN, "Uh, some vomiting, yesterday. No bleeding.", .5, room=1),
+        L("d", "en", DOCTOR, "Alright. Let's get your blood tested right away.", .4, room=1),
+        L("d", "en", DOCTOR, "Kiran, your report is back. It's dengue, and your platelets are a little low. I'd like to keep you here for two days, just to be safe.", 2.4, scene="lab", room=1),
+        L("c", "en", KIRAN, "Okay, doctor. If you think so.", .6, room=1),
+        L("n", "en", NURSE, "Bed twelve is ready for you, Kiran. And your medicines are already here.", 2.3, scene="ward", room=1),
+        L("s", "en", DESK, "Your insurance claim is filled in. There's just one thing missing, a copy of your ID card.", 2.3, scene="insurance", room=1),
+        L("c", "en", KIRAN, "Oh, sure. Here you go.", .45, room=1),
+        L("s", "en", DESK, "Perfect. And... it's sent.", .7, room=1),
+        L("d", "en", DOCTOR, "You're looking so much better! I've checked your summary and signed it. You can go home today.", 2.3, scene="discharge", room=1),
+        L("c", "en", KIRAN, "Ah, finally! Thank you, doctor. Really.", .4, room=1),
+        L("c", "en", KIRAN, "Oh, nice. They even remembered my follow-up.", 3.0, scene="followup", ping=-1.5),
+    ],
+    "move": [
+        L("c", "en", "rohan_en_recovery", "Hi, I have an appointment tomorrow, but, um... something's come up at work.", .5),
+        L("a", "en", AUVIA, "No problem at all! Would you like to move it?", .25),
+        L("c", "en", "rohan_en_recovery", "Yeah. Is Thursday possible?", .35),
+        L("a", "en", AUVIA, "Let me see... Thursday, eleven in the morning?", .3),
+        L("c", "en", "rohan_en_recovery", "Perfect.", .3),
+        L("a", "en", AUVIA, "Great, it's moved. See you Thursday!", .25),
+    ],
+    "visit": [
+        L("a", "hi", AUVIA_HI, "City Clinic, नमस्ते! बताइए।", .5, en="City Clinic, hello! Tell me."),
+        L("c", "hi", "kabir_hi_conversational", "जी नमस्ते। वो... मम्मी के घुटने में बहुत दर्द है, doctor को दिखाना था।", .35, en="Hello. It’s my mother, her knee hurts a lot. I wanted to show her to a doctor."),
+        L("a", "hi", AUVIA_HI, "अच्छा। Bone के doctor कल शाम पाँच बजे मिलेंगे। चलेगा?", .3, en="I see. The bone doctor is in tomorrow at 5 PM. Will that do?"),
+        L("c", "hi", "kabir_hi_conversational", "हाँ हाँ, पाँच बजे ठीक है।", .25, en="Yes, yes, five is fine."),
+        L("a", "hi", AUVIA_HI, "ठीक है, book कर दिया। WhatsApp पे details आ जाएँगी।", .4, en="Okay, it’s booked. The details will come on WhatsApp."),
+    ],
+    "urgent": [
+        L("c", "te", "charan_te_companion", "హలో! మా నాన్నగారికి ఛాతిలో నొప్పిగా ఉంది, చెమటలు పడుతున్నాయి!", .5, en="Hello! My father has chest pain, and he’s sweating!"),
+        L("a", "te", AUVIA_TE, "కంగారు పడకండి అండి. ఇప్పుడే మా staff కి కలుపుతున్నాను, line లో ఉండండి.", .2, en="Please don’t panic. I’m connecting you to our staff right now, stay on the line."),
+        L("s", "te", "srinath_te_customer", "హలో, City Clinic నుంచి మాట్లాడుతున్నాను. చెప్పండి, ఏమైంది?", 1.2, en="Hello, City Clinic here. Tell me, what happened?"),
+    ],
+    "scribe": [
+        L("d", "en", DOCTOR, "So, what brings you in today?", .4, room=1),
+        L("c", "en", "rohan_en_recovery", "Um, I've had a fever for three days. And my throat's really sore.", .5, room=1),
+        L("d", "en", DOCTOR, "Okay. Any cough?", .4, room=1),
+        L("c", "en", "rohan_en_recovery", "No, no cough.", .4, room=1),
+    ],
+    # NexovAI: English, Hindi, Telugu, then the rest
+    "home": [
+        L("a", "en", "simran_en_conversation", "Hi, good morning! You were looking at the three-bedroom homes, right?", .5),
+        L("c", "en", "sunny_en_social", "Yeah, yeah. Is there anything under one crore?", .3),
+        L("a", "en", "simran_en_conversation", "There is, actually! Sixth floor, east facing. Want to see it this Saturday?", .35),
+        L("c", "en", "sunny_en_social", "Hmm, Saturday... okay, around eleven?", .5),
+        L("a", "en", "simran_en_conversation", "Eleven it is. I'll send you the location.", .2),
+    ],
+    "order": [
+        L("c", "hi", "aayan_hi_conversational", "Hello, वो... मेरा order अभी तक आया नहीं है।", .5, en="Hello, um, my order hasn’t come yet."),
+        L("a", "hi", "simran_hi_conversation", "अच्छा, एक second... हाँ, मिल गया। आज शाम सात बजे तक पहुँच जाएगा।", .3, en="Okay, one second... yes, found it. It will reach you by 7 this evening."),
+        L("c", "hi", "aayan_hi_conversational", "पक्का ना? सात के बाद मैं घर पे नहीं रहूँगा।", .3, en="Sure? I won’t be home after seven."),
+        L("a", "hi", "simran_hi_conversation", "जी, पक्का। आने से पहले वो आपको call कर लेंगे।", .3, en="Yes, sure. They will call you before they come."),
+    ],
+    "table": [
+        L("c", "te", "srinath_te_customer", "హలో, రేపు రాత్రికి ఒక table కావాలండి.", .5, en="Hello, I need a table for tomorrow night."),
+        L("a", "te", "pooja_te_conversation", "తప్పకుండా అండి! ఎంతమంది వస్తున్నారు?", .25, en="Of course! How many of you are coming?"),
+        L("c", "te", "srinath_te_customer", "ఆ... నలుగురం. ఎనిమిదింటికి.", .4, en="Um... four of us. At eight."),
+        L("a", "te", "pooja_te_conversation", "సరే అండి, book చేసేశాను. రేపు కలుద్దాం!", .35, en="Okay, it’s booked. See you tomorrow!"),
+    ],
+    "clinic": [
+        L("a", "en", AUVIA, "City Clinic, good evening! How can I help you?", .5),
+        L("c", "en", MOTHER, "Hi, um, my son has a fever. Is there a doctor tomorrow?", .4),
+        L("a", "en", AUVIA, "Oh no. Yes, Dr. Meera Rao is free at 9:30. Shall I book that for him?", .25, say="Oh no. Yes, Doctor Meera Rao is free at nine thirty. Shall I book that for him?"),
+        L("c", "en", MOTHER, "Yes, please. His name's Aarav.", .3),
+        L("a", "en", AUVIA, "Okay, Aarav, 9:30... done! You'll get it on WhatsApp in a second.", .3, say="Okay, Aarav, nine thirty... done! You'll get it on WhatsApp in a second."),
+    ],
+    "payment": [
+        L("a", "hi", AUVIA_HI, "नमस्ते राहुल जी! City Clinic से बोल रही हूँ। दो minute बात हो सकती है?", .5, en="Hello Rahul! I’m calling from City Clinic. Do you have two minutes?"),
+        L("c", "hi", "rahul_hi_conversational", "हाँ हाँ, बोलिए।", .3, en="Yes, yes, go ahead."),
+        L("a", "hi", AUVIA_HI, "वो आपकी last visit का बारह सौ का bill बाकी है।", .25, en="Your last visit’s bill, ₹1,200, is still open."),
+        L("c", "hi", "rahul_hi_conversational", "अरे हाँ! मैं भूल ही गया था। अभी कर देता हूँ।", .2, en="Oh yes! I completely forgot. I’ll pay it now."),
+        L("a", "hi", AUVIA_HI, "कोई बात नहीं! मैंने WhatsApp पे link भेज दिया है।", .25, en="No problem! I’ve sent you the link on WhatsApp."),
+    ],
+    "solar": [
+        L("a", "te", "bindu_te_customer", "హలో అండి! మీరు solar గురించి అడిగారు కదా, దాని గురించే call చేస్తున్నాను.", .5, en="Hello! You asked about solar, so I’m calling about that."),
+        L("c", "te", "charan_te_companion", "ఆ, అవునండి. మా ఇంటి మీద పెట్టిద్దాం అనుకుంటున్నా.", .3, en="Ah, yes. I’m thinking of putting it on our house."),
+        L("a", "te", "bindu_te_customer", "బాగుందండి! నెలకి current bill ఎంత వస్తుంది?", .25, en="Very good! How much is your power bill each month?"),
+        L("c", "te", "charan_te_companion", "ఆ... ఒక నాలుగు వేలు వస్తుంది.", .5, en="Um... about four thousand."),
+        L("a", "te", "bindu_te_customer", "అయితే రేపు మా engineer ని పంపించమంటారా?", .3, en="Then shall I send our engineer tomorrow?"),
+        L("c", "te", "charan_te_companion", "సరే, పంపించండి.", .35, en="Okay, send them."),
+    ],
+    "support": [
+        L("c", "ta", "arun_ta_customer", "ஹலோ, எங்க வீட்டு fridge cooling ஆகவே இல்ல.", .5, en="Hello, our fridge isn’t cooling at all."),
+        L("a", "ta", "nila_ta_customer", "அச்சச்சோ, sorry-ங்க. எப்போலேர்ந்து இந்த problem?", .25, en="Oh no, I’m sorry. Since when?"),
+        L("c", "ta", "arun_ta_customer", "நேத்து night-லேர்ந்து.", .35, en="Since last night."),
+        L("a", "ta", "nila_ta_customer", "சரிங்க, நாளைக்கு காலைல பத்து மணிக்கு technician வருவார்.", .35, en="Okay, a technician will come tomorrow at 10 in the morning."),
+    ],
+    "dentist": [
+        L("c", "te", "raviteja_te_narration", "రేపు పొద్దున dentist దగ్గర appointment దొరుకుతుందా?", .4, en="Can I get an appointment with the dentist tomorrow morning?"),
+        L("a", "te", AUVIA_TE, "ఆ, రేపు పది గంటలకి ఖాళీ ఉందండి. Book చేయమంటారా?", .35, en="Yes, tomorrow at 10 is free. Shall I book it?"),
+    ],
+    "hello-en": [L("a", "en", AUVIA, "Hello, how can I help?", .05)],
+    "hello-hi": [L("a", "hi", AUVIA_HI, "नमस्ते, बोलिए", .05)],
+    "hello-te": [L("a", "te", AUVIA_TE, "నమస్కారం, చెప్పండి", .05)],
+    "hello-ta": [L("a", "ta", "nila_ta_customer", "வணக்கம், சொல்லுங்க", .05)],
+    "hello-kn": [L("a", "kn", "chaitra_kn_conversation", "ನಮಸ್ಕಾರ, ಹೇಳಿ", .05)],
+    "hello-ml": [L("a", "ml", "anagha_ml_companion", "നമസ്കാരം, പറയൂ", .05)],
+    "hello-mr": [L("a", "mr", "ishita_mr_conversational", "नमस्कार, बोला", .05)],
+    "hello-bn": [L("a", "bn", "roopa_bn_conversational", "নমস্কার, বলুন", .05)],
+    "hello-gu": [L("a", "gu", "pooja_gu_conversational", "નમસ્તે, બોલો", .05)],
+    "hello-pa": [L("a", "pa", "anand_pa_conversation", "ਨਮਸਕਾਰ, ਦੱਸੋ", .05)],
+    "hello-or": [L("a", "or", "rashmita_or_companion", "ନମସ୍କାର, କୁହନ୍ତୁ", .05)],
+}
