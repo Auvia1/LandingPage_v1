@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { calls, loudness, toggle, useCall } from './sound.js'
-import { ease } from './ease.js'
+import { calls, loudness, now, toggle, useCall } from './sound.js'
 import { EASE, PlayButton } from './parts.jsx'
 
 export const BUILDS = [
@@ -12,33 +11,37 @@ export const BUILDS = [
 ]
 const COUNT = BUILDS.length + 1
 
-/** The opening and the four things we build: one object that changes as you scroll. `ready` is false while the logo is still pouring. */
+/** The opening and the four things we build, told with one customer as you scroll. `ready` is false while the logo is still pouring. */
 export default function Making({ ready, children }) {
   const { loaded, turn, playing } = useCall('home')
   const still = useReducedMotion()
-  const box = useRef(null), host = useRef(null), bars = useRef([]), go = useRef(ready)
+  const box = useRef(null), host = useRef(null), bars = useRef([]), go = useRef(ready), live = useRef(playing)
   const [step, setStep] = useState(0)
   const [plain, setPlain] = useState(false) // no WebGL: pictures instead
   useEffect(() => { go.current = ready }, [ready])
+  useEffect(() => { live.current = playing }, [playing])
 
   const goTo = (i) => scrollTo({ top: box.current.offsetTop + ((i + 0.25) / COUNT) * (box.current.offsetHeight - innerHeight), behavior: still ? 'instant' : 'smooth' })
 
   useEffect(() => {
-    let film, frame, gone = false, seen = true, before = performance.now(), begun = 0, at = 0, look = [0, 0], aim = [0, 0]
-    import('./fibres.js').then(({ openFibres }) => { if (!gone) film = openFibres(host.current, (i) => loudness(i * 0.045), '#dde4da') }).catch(() => { if (!gone) setPlain(true) })
+    let film, frame, gone = false, seen = true, before = performance.now(), begun = 0, at = 0, rest = 0, look = [0, 0], aim = [0, 0]
+    import('./work.js').then(async ({ openWork, REST }) => {
+      const f = await openWork(host.current, (i) => loudness(i * 0.045), calls.home, '#dde4da')
+      if (gone) return f.close()
+      film = f; rest = REST
+    }).catch((e) => { console.error(e); if (!gone) setPlain(true) })
     const loop = (time) => {
       frame = requestAnimationFrame(loop)
       const dt = Math.min(0.1, Math.max(0, time - before) / 1000); before = time // a frame can be dated before the page finished starting
       if (!seen) return
       const want = Math.min(Math.max((scrollY - box.current.offsetTop) / (box.current.offsetHeight - innerHeight), 0), 1) * COUNT
       at += (want - at) * (still ? 1 : 1 - Math.exp(-dt * 7))
-      const i = Math.min(Math.floor(at), COUNT - 1), shape = Math.min(COUNT - 1, i + ease(at - i, 0.45, 1)) // it rests, then changes
-      setStep(Math.min(COUNT - 1, Math.floor(at + 0.27)))
+      const here = Math.min(COUNT - 1, Math.floor(at + 0.27)); setStep(here)
       bars.current.forEach((b, n) => { if (b) b.style.scale = `${Math.min(1, Math.max(0, at - n))} 1` })
       if (!film || !go.current) return
       begun ||= time
       look = look.map((v, n) => v + (aim[n] - v) * (1 - Math.exp(-dt * 3)))
-      film.render(still ? Math.round(shape) : shape, still ? 0 : time / 1000, look, still ? 1 : 1 - (1 - Math.min(1, (time - begun) / 2200)) ** 4)
+      film.render(still ? here + rest : at, still ? 0 : time / 1000, look, still ? 1 : 1 - (1 - Math.min(1, (time - begun) / 2200)) ** 4, live.current ? now() : undefined)
       host.current.classList.add('story-ready')
     }
     frame = requestAnimationFrame(loop)

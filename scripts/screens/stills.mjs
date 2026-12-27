@@ -23,10 +23,10 @@ try {
     const { data } = await send('Page.captureScreenshot', { format: 'webp', quality: 84 })
     writeFileSync(new URL(`../../public/story/still-${i}.webp`, import.meta.url), Buffer.from(data, 'base64'))
   }
-  await send('Page.navigate', { url: 'http://localhost:5188/scripts/screens/fibres.html' }); await wait(1500)
-  for (let i = 0; i < 100 && !(await run('!!window.film')); i++) await wait(250)
+  await send('Page.navigate', { url: 'http://localhost:5188/scripts/screens/work.html' }); await wait(1500)
+  for (let i = 0; i < 100 && !(await run('!!window.step')); i++) await wait(250)
   for (let i = 0; i < 5; i++) {
-    await run(`at(${i}); new Promise((r) => requestAnimationFrame(() => { at(${i}); requestAnimationFrame(r) }))`)
+    await run(`step(${i}); new Promise((r) => requestAnimationFrame(() => { step(${i}); requestAnimationFrame(r) }))`)
     const { data } = await send('Page.captureScreenshot', { format: 'webp', quality: 84 })
     writeFileSync(new URL(`../../public/story/build-${i}.webp`, import.meta.url), Buffer.from(data, 'base64'))
   }

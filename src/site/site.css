@@ -349,7 +349,7 @@ address a:hover, .footer-top a:hover { text-decoration: underline; text-underlin
   .row-in .line p { font-size: 20px; }
   .form { grid-template-columns: minmax(0, 1fr); }
   .legal-head { min-height: 540px; padding-block: 90px 28px; }
-  .legal-head img { bottom: auto; top: 50px; height: 290px; right: -40px; }
+  .legal-head img { bottom: auto; top: 50px; height: 290px; right: -4px; }
   .lost { min-height: max(84vh, 620px); justify-content: flex-end; }
   .lost img { top: 60px; translate: none; height: 320px; }
   .legal-body { grid-template-columns: minmax(0, 1fr); }

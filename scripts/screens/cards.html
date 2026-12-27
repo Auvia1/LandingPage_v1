@@ -4,12 +4,13 @@
 import { Mesh, PlaneGeometry, ShadowMaterial } from 'three'
 import { backdrop, place, studio } from '/src/site/studio.js'
 import { arch, phone, screen } from '/src/site/things.js'
-import { openFibres } from '/src/site/fibres.js'
+import { openWork } from '/src/site/work.js'
+import calls from '/src/site/calls.json'
 const host = document.querySelector('#h')
 let last
 window.card = async (name) => {
   last?.close(); last = null
-  if (name === 'voice') { const f = openFibres(host, (i) => 0.16 + 0.84 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.37 + 1)) ** 1.3, '#dde4da'); last = f; f.render(1, 3); f.render(1, 3); return }
+  if (name === 'voice') { const f = await openWork(host, (i) => 0.16 + 0.84 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.37 + 1)) ** 1.3, calls.home, '#dde4da'); last = f; f.render(1.25, 3); f.render(1.25, 3); return }
   const s = studio(host), { renderer, scene, camera } = s; last = s
   const map = await screen([name === 'collect' ? 'pay' : 'slot'], renderer); map.paint('x', (b) => b.base(name === 'collect' ? 'pay' : 'slot'))
   scene.background = backdrop('#dde4da', '#f7faf4', [0.7, 0.45])

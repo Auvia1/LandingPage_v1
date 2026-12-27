@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>work</title><style>@font-face{font-family:Urbanist;src:url("/fonts/urbanist.woff2") format("woff2");font-weight:100 900}body{margin:0;background:#dde4da;font-family:Urbanist}#h{width:100vw;height:100vh}canvas{display:block;width:100%!important;height:100%!important}</style><div id="h">.</div>
+<script type="module">
+import { openWork, REST } from '/src/site/work.js'
+import calls from '/src/site/calls.json'
+await document.fonts.load('600 20px Urbanist'); const h = document.querySelector('#h'); h.textContent = ''
+window.film = await openWork(h, (i) => (calls.home.env[60 - i] ?? 0) / 99, calls.home, '#dde4da')
+window.at = (t, s = 6) => { film.render(t, s); return t }; window.step = (i) => at(i + REST); step(0)
+</script>
