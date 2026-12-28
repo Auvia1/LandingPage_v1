@@ -1,7 +1,7 @@
 // The NexovAI wordmark, poured. Drops fall, fill the letters and settle into exactly the wordmark the page uses.
 import { clamp, ease, mix } from './ease.js'
 
-const WORD = 'NexovAI', EM = 200, PAD = 60, FAR = 1e10
+const WORD = 'NexovAI', EM = innerWidth < 760 ? 100 : 200, PAD = EM * 0.3, FAR = 1e10
 // a pour, in parts of its length: each drop waits its turn, falls, then runs along the strokes and swells to their full width
 const ORDER = [2, 5, 0, 4, 1, 6, 3], TURN = 0.055, FALL = 0.22, RUN = 0.26, SWELL = 0.13
 const FONT = (size) => `700 ${size}px Urbanist, sans-serif`
@@ -25,7 +25,7 @@ function measure() {
   // two values per point: the distance, and how high the liquid stands there, blurred so its surface has no creases
   let high = new Float32Array(W * H).map((_, i) => Math.sqrt(1 - (1 - Math.min(1, Math.sqrt(inn[i]) / (EM * 0.075))) ** 2))
   const blur = (src, step, line, n, lines, r) => { const to = new Float32Array(src.length); for (let l = 0; l < lines; l++) { let sum = 0; const at = l * line; for (let i = -r; i < n; i++) { if (i + r < n) sum += src[at + (i + r) * step]; if (i - r - 1 >= 0) sum -= src[at + (i - r - 1) * step]; if (i >= 0) to[at + i * step] = sum / (2 * r + 1) } } return to }
-  for (let i = 0; i < 3; i++) high = blur(blur(high, 1, W, W, H, 4), W, 1, H, W, 4)
+  for (let i = 0; i < 3; i++) high = blur(blur(high, 1, W, W, H, EM / 50), W, 1, H, W, EM / 50)
   // each drop lands on the first stroke below it
   const letters = [...WORD].map((_, i) => {
     const x = Math.round(PAD + (g.measureText(WORD.slice(0, i)).width + g.measureText(WORD.slice(0, i + 1)).width) / 2)

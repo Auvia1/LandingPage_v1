@@ -52,10 +52,10 @@ export function Nav({ home, logo, links, other }) {
 }
 
 export function PlayButton({ id, name, className = '' }) {
-  const { playing } = useCall(id)
+  const { playing, busy } = useCall(id)
   return (
-    <button type="button" className={`play ${className}`} onClick={() => toggle(id)} aria-label={`${playing ? 'Pause' : 'Play'} ${name}`}>
-      {playing ? <Pause fill="currentColor" strokeWidth={0} /> : <Play fill="currentColor" strokeWidth={0} />}
+    <button type="button" className={`play ${busy ? 'play-busy' : ''} ${className}`} onClick={() => toggle(id)} aria-label={`${playing || busy ? 'Pause' : 'Play'} ${name}`}>
+      {playing || busy ? <Pause fill="currentColor" strokeWidth={0} /> : <Play fill="currentColor" strokeWidth={0} />}
     </button>
   )
 }

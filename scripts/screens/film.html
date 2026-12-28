@@ -1,8 +1,8 @@
-<!doctype html><meta charset="utf-8"><title>film</title><style>body{margin:0;background:#dde4da}#h{width:100vw;height:100vh}canvas{display:block;width:100%!important;height:100%!important}</style><div id="h"></div>
+<!doctype html><meta charset="utf-8"><title>film</title><style>@font-face{font-family:Urbanist;src:url("/fonts/urbanist.woff2") format("woff2");font-weight:100 900}body{margin:0;background:#dde4da}#h{width:100vw;height:100vh}canvas{display:block;width:100%!important;height:100%!important}</style><div id="h"></div>
 <script type="module">
 import { openStory } from '/src/site/story.js'
 import calls from '/src/site/calls.json'
-window.film = await openStory(document.querySelector('#h'), calls.journey); window.at = (t) => { film.render(t); return t }
+window.film = await openStory(document.querySelector('#h'), calls.journey); await film.rest(); window.at = (t) => { film.render(t); return t }
 // a strip of moments in one picture, to judge the movement between scenes
 window.strip = (times, cols = 4, w = 360) => {
   const src = document.querySelector('#h canvas'), h = Math.round(w * innerHeight / innerWidth), c = document.createElement('canvas')

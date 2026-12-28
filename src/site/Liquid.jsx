@@ -10,25 +10,26 @@ const sized = (canvas, w, h) => { const d = Math.min(devicePixelRatio, 2); canva
 const spot = (el, tall) => { const b = el.getBoundingClientRect(), em = parseFloat(getComputedStyle(el).fontSize); return { x: b.left, y: b.top + (b.height - tall * em) / 2, em } }
 
 const POUR = 1.7, REST = 0.35, MOVE = 0.9
+const LATE = 1200 // on a slow connection the page is worth more than the pour
 let poured = false // once per visit
 
-/** The logo in the menu. On arrival it is poured large in the middle of the page and shrinks into place; pointing at it pours it again. */
-export function LiquidLogo({ onReady }) {
+/** The logo in the menu. On arrival it is poured large in the middle of the page and shrinks into place, or straight into the menu on a phone, where the page must show at once; pointing at it pours it again. */
+export function LiquidLogo() {
   const mark = useRef(null), again = useRef(() => {})
   const [opening] = useState(() => !poured && !calm() && scrollY < 40 && !location.hash)
-  const [busy, setBusy] = useState(opening)
+  const [busy, setBusy] = useState(opening && innerWidth >= 760)
   useLayoutEffect(() => {
     let frame, liquid, canvas, gone = false
     const word = mark.current.firstChild
     const clear = () => { cancelAnimationFrame(frame); liquid?.close(); liquid = null; canvas?.remove(); canvas = null }
-    const done = () => { clear(); if (!gone) { setBusy(false); onReady() } }
+    const done = () => { clear(); if (!gone) setBusy(false) }
     const start = async (big) => {
-      const target = canvas = big ? sheet('liquid-sheet', document.body) : sheet('liquid-small', mark.current)
+      const asked = performance.now(), target = canvas = big ? sheet('liquid-sheet', document.body) : sheet('liquid-small', mark.current)
       const { openLiquid } = await import('./liquid.js'), made = await openLiquid(target)
       if (gone || canvas !== target) return made.close()
       liquid = made
+      if (big && performance.now() - asked > LATE) return done()
       const begun = performance.now()
-      let told = false
       const run = (now) => {
         const t = (now - begun) / 1000, small = spot(word, liquid.tall)
         if (big) {
@@ -36,7 +37,6 @@ export function LiquidLogo({ onReady }) {
           const large = { x: (innerWidth - em * liquid.wide) / 2, y: (innerHeight - em * liquid.tall) / 2, em }, a = Object.fromEntries(['x', 'y', 'em'].map((n) => [n, mix(large[n], small[n], k) * d]))
           liquid.draw({ ...a, pour: t / POUR, seconds: t, gloss: 1 - ease(k, 0.5, 1), from: Math.max(2.4, (innerHeight / 2) / em + 0.5) })
           target.style.backgroundColor = `rgb(221 228 218 / ${1 - land(t, POUR + REST, POUR + REST + MOVE)})`
-          if (!told && t > POUR + REST) { told = true; onReady() }
           if (t > POUR + REST + MOVE) return done()
         } else {
           const b = target.getBoundingClientRect(), d = sized(target, b.width, b.height)
@@ -50,7 +50,7 @@ export function LiquidLogo({ onReady }) {
     }
     again.current = () => { if (!canvas && !calm()) start(false).catch(done) }
     const skip = () => { if (canvas) done() }
-    if (opening) { poured = true; start(true).catch(done); addEventListener('wheel', skip, { once: true, passive: true }); addEventListener('touchmove', skip, { once: true, passive: true }); addEventListener('keydown', skip, { once: true }) } else onReady()
+    if (opening) { poured = true; start(innerWidth >= 760).catch(done); addEventListener('wheel', skip, { once: true, passive: true }); addEventListener('touchmove', skip, { once: true, passive: true }); addEventListener('keydown', skip, { once: true }) }
     return () => { gone = true; clear(); removeEventListener('wheel', skip); removeEventListener('touchmove', skip); removeEventListener('keydown', skip) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (

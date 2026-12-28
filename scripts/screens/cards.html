@@ -10,7 +10,7 @@ const host = document.querySelector('#h')
 let last
 window.card = async (name) => {
   last?.close(); last = null
-  if (name === 'voice') { const f = await openWork(host, (i) => 0.16 + 0.84 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.37 + 1)) ** 1.3, calls.home, '#dde4da'); last = f; f.render(1.25, 3); f.render(1.25, 3); return }
+  if (name === 'voice') { const f = await openWork(host, (i) => 0.16 + 0.84 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.37 + 1)) ** 1.3, calls.home, '#dde4da'); last = f; await f.rest(); f.render(1.25, 3); f.render(1.25, 3); return }
   const s = studio(host), { renderer, scene, camera } = s; last = s
   const map = await screen([name === 'collect' ? 'pay' : 'slot'], renderer); map.paint('x', (b) => b.base(name === 'collect' ? 'pay' : 'slot'))
   scene.background = backdrop('#dde4da', '#f7faf4', [0.7, 0.45])

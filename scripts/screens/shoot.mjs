@@ -24,7 +24,7 @@ try {
   await run(`document.fonts.ready.then(() => { document.body.style.background = 'none'; document.documentElement.style.background = 'none' })`)
   await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } })
   const shots = await run(`[...document.querySelectorAll('.shot')].map((s) => { const b = s.getBoundingClientRect(); return { id: s.id, x: b.x + scrollX, y: b.y + scrollY, w: b.width, h: b.height, layers: [...s.querySelectorAll('[data-layer]')].map((l) => { const c = l.getBoundingClientRect(); return { name: l.dataset.layer, x: c.x - b.x, y: c.y - b.y, w: c.width, h: c.height } }) } })`)
-  const DENSITY = { app: 2, plate: 1.4, ios: 3, a4: 2, label: 1.5, band: 1.4, member: 1.4, foil: 1.4 }
+  const DENSITY = { app: 2, desk: 1.5, plate: 1.4, ios: 3, a4: 2, label: 1.5, band: 1.4, member: 1.4, foil: 1.4 }
   const places = {}
   for (const s of shots) {
     const kind = await run(`document.getElementById('${s.id}').classList[1]`), scale = DENSITY[kind]

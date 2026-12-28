@@ -54,13 +54,12 @@ function Hello({ lang }) {
 const NEEDS = ['Voice agent', 'AUVIA for a clinic', 'CRM or SaaS', 'A new idea', 'Something else']
 
 export default function Nexovai() {
-  const [ready, setReady] = useState(false) // the logo has finished pouring
   return (
     <div className="site nexovai" id="top">
       <Head path="/" title="NexovAI: AI voice agents, SaaS and custom software" />
-      <Nav home="#top" logo={<LiquidLogo onReady={() => setReady(true)} />} links={[['What we build', '#build'], ['Calls', '#calls'], ['Products', '#products']]} other={['AUVIA', '/auvia']} />
+      <Nav home="#top" logo={<LiquidLogo />} links={[['What we build', '#build'], ['Calls', '#calls'], ['Products', '#products']]} other={['AUVIA', '/auvia']} />
       <main>
-        <Making ready={ready}>
+        <Making>
           <h1>AI that runs the everyday work.</h1>
           <p>Voice agents, SaaS and custom software, from the first idea to production.</p>
         </Making>

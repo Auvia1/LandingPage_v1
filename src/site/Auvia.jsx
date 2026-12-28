@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react'
 import { BedDouble, CalendarDays, FileCheck2, FlaskConical, IdCard, IndianRupee, MessagesSquare, Mic, Phone, Pill, Stethoscope, Sunrise, Users } from 'lucide-react'
 import Story from './Story.jsx'
@@ -45,29 +45,42 @@ const DESKS = [
   [Sunrise, 'Morning report', 'Today’s visits, yesterday’s income, low stock and who is away.'],
   [IdCard, 'Staff', 'A sign-in for each person, attendance and doctor timings.'],
 ]
-// Thirteen places along the logo's arch: up the left leg, over the top, down the right leg. In % of the box.
-const PLACES = DESKS.map((_, i) => {
-  const leg = 0.5, turnLength = Math.PI * 0.42, whole = leg * 2 + turnLength, s = (i / (DESKS.length - 1)) * whole
-  if (s < leg) return [8, 92 - s * 100]
-  if (s > whole - leg) return [92, 92 - (whole - s) * 100]
-  const a = Math.PI - ((s - leg) / turnLength) * Math.PI
-  return [50 + 42 * Math.cos(a), 42 - 34 * Math.sin(a)]
-})
-const TOP = (DESKS.length - 1) / 2
+// The path is the logo's arch: up the left leg, over a half circle, down the right leg. In % of the box.
+const R = 42, WHOLE = R * (2 + Math.PI), COUNT = DESKS.length, TOP = (COUNT - 1) / 2
+function along(place) {
+  const s = (place / (COUNT - 1)) * WHOLE, a = (s - R) / R
+  if (s < R) return [50 - R, 50 + R - s]
+  if (s > WHOLE - R) return [50 + R, 50 + R - (WHOLE - s)]
+  return [50 - R * Math.cos(a), 50 - R * Math.sin(a)]
+}
+const PACE = 1 / 3.2 // places a second: long enough at the top to be read
 
-/** The icons walk along the arch, and the one at the top is explained. Pointing at one holds them still and explains it instead. */
+/** The icons travel clockwise along the arch without stopping, and the one at the top is explained. Pointing at one holds them still and explains it instead. */
 function OneLogin() {
-  const box = useRef(null)
+  const box = useRef(null), dots = useRef([]), gone = useRef(0), speed = useRef(0) // gone: how many places they have travelled
   const seen = useInView(box, { amount: 0.4 })
   const still = useReducedMotion()
-  const [turn, setTurn] = useState(0)
+  const [top, setTop] = useState(0)
   const [picked, setPicked] = useState(null)
-  const at = picked ?? turn % DESKS.length
+  const at = picked ?? top
   const [, name, about] = DESKS[at]
-  useEffect(() => {
-    if (!seen || still || picked !== null) return
-    const next = setInterval(() => setTurn((n) => n + 1), 3200)
-    return () => clearInterval(next)
+  useLayoutEffect(() => {
+    let frame, before
+    const lay = () => dots.current.forEach((el, i) => {
+      if (!el) return
+      const place = ((((TOP + 0.5 + gone.current - i) % COUNT) + COUNT) % COUNT) - 0.5, [x, y] = along(place)
+      el.style.translate = `calc(${x}cqw - 50%) calc(${y}cqw - 50%)`
+      el.style.opacity = i === picked ? 1 : Math.min(1, (place + 0.5) * 2, (COUNT - 0.5 - place) * 2) // fades where the legs end, and comes back at the other
+    })
+    const run = (time) => {
+      const dt = Math.min(0.05, (time - (before ?? time)) / 1000), wanted = picked === null ? PACE : 0; before = time
+      speed.current += (wanted - speed.current) * (1 - Math.exp(-dt * 7)); gone.current = (gone.current + speed.current * dt) % COUNT
+      lay(); setTop(Math.round(gone.current) % COUNT)
+      frame = requestAnimationFrame(run)
+    }
+    lay()
+    if (seen && !still) frame = requestAnimationFrame(run)
+    return () => cancelAnimationFrame(frame)
   }, [seen, still, picked])
   useEffect(() => { // a tap has no "pointer leaves", so let go after a while
     if (picked === null || matchMedia('(hover: hover)').matches) return
@@ -81,15 +94,12 @@ function OneLogin() {
         <p>Every desk works from the same patient record.</p>
       </div>
       <div className="arch" ref={box} onPointerLeave={(e) => e.pointerType === 'mouse' && setPicked(null)}>
-        {DESKS.map(([Icon, label], i) => {
-          const place = (TOP + i - (turn % DESKS.length) + DESKS.length) % DESKS.length
-          return (
-            <button key={label} type="button" className={`arch-dot ${turn && place === DESKS.length - 1 ? 'arch-new' : ''}`} aria-label={label} aria-pressed={i === at} style={{ left: `${PLACES[place][0]}%`, top: `${PLACES[place][1]}%` }}
-              onClick={() => setPicked(i)} onPointerEnter={(e) => e.pointerType === 'mouse' && setPicked(i)} onFocus={(e) => e.target.matches(':focus-visible') && setPicked(i)} onBlur={() => setPicked(null)}>
-              <Icon strokeWidth={1.8} />
-            </button>
-          )
-        })}
+        {DESKS.map(([Icon, label], i) => (
+          <button key={label} type="button" className="arch-dot" ref={(el) => { dots.current[i] = el }} aria-label={label} aria-pressed={i === at}
+            onClick={() => setPicked(i)} onPointerEnter={(e) => e.pointerType === 'mouse' && setPicked(i)} onFocus={(e) => e.target.matches(':focus-visible') && setPicked(i)} onBlur={() => setPicked(null)}>
+            <Icon strokeWidth={1.8} />
+          </button>
+        ))}
         <div className="arch-centre" aria-live={picked === null ? 'off' : 'polite'}>
           <AnimatePresence mode="wait" initial={false}><motion.div key={at} {...swap}><h3>{name}</h3><p>{about}</p></motion.div></AnimatePresence>
         </div>

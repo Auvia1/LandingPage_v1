@@ -2,7 +2,7 @@
 import { BackSide, CanvasTexture, Color, DirectionalLight, Mesh, MeshBasicMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, SphereGeometry, SRGBColorSpace, VSMShadowMap, WebGLRenderer } from 'three'
 
 import { ease, mix } from './ease.js'
-export { clamp, ease, land, mix } from './ease.js'
+export { above, area, clamp, ease, land, mix } from './ease.js'
 
 /** A pose between keys: [[time, [x, y, z, turnX, turnY, turnZ, size]], …]. */
 export function pose(t, keys) {
@@ -46,8 +46,8 @@ export function backdrop(edge, middle, pool = [0.62, 0.42]) {
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t
 }
 
-/** On an upright screen, where the opening picture fits: under the menu and above the words. As middle and height, in shares of the screen. */
-export function above(H) { const top = 74 / H, low = Math.max(top + 0.2, 1 - 345 / H); return [(top + low) / 2, Math.min(0.56, low - top)] }
+/** A moment when the page has nothing else to do, so taps and scrolling come first. */
+export const spare = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 400 }) : setTimeout(r, 40)))
 
 export function studio(host, { fov = 26, density = 2 } = {}) {
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })

@@ -7,7 +7,7 @@ export { calls }
 export const progress = motionValue(0) // 0 to 1 through the call that is loaded
 
 const STEP = 0.05 // seconds per loudness value, as in scripts/build_calls.py
-const idle = { id: null, playing: false, turn: -1, failed: false }
+const idle = { id: null, playing: false, waiting: false, turn: -1, failed: false }
 let state = idle
 let audio
 const listeners = new Set()
@@ -42,25 +42,37 @@ function tick() {
 function element() {
   if (audio) return audio
   audio = new Audio()
-  audio.addEventListener('playing', () => { set({ playing: true, failed: false }); requestAnimationFrame(tick) })
-  audio.addEventListener('pause', () => set({ playing: false }))
+  audio.addEventListener('playing', () => { set({ playing: true, waiting: false, failed: false }); requestAnimationFrame(tick) })
+  audio.addEventListener('waiting', () => set({ waiting: true }))
+  audio.addEventListener('pause', () => set({ playing: false, waiting: false }))
   audio.addEventListener('ended', () => { progress.set(1); set({ playing: false, turn: calls[state.id].turns.length - 1 }) })
-  audio.addEventListener('error', () => set({ playing: false, failed: true }))
+  audio.addEventListener('error', () => set({ playing: false, waiting: false, failed: true }))
   return audio
 }
 
 /** Seconds into the loaded call. */
 export const now = () => audio?.currentTime ?? 0
 
+const files = new Map()
+let warming
+/** Fetches a call before it is asked for, so the first press plays at once. Phones do not do this by themselves. */
+export async function warm(id) {
+  if (files.has(id) || navigator.connection?.saveData) return
+  files.set(id, null); warming = new AbortController()
+  try { const r = await fetch(`/calls/${id}.m4a`, { priority: 'low', signal: warming.signal }); if (r.ok) files.set(id, URL.createObjectURL(await r.blob())) } catch { files.delete(id) }
+}
+
 export function toggle(id) {
   const a = element()
-  if (state.id === id && state.playing) return a.pause()
+  if (state.id === id && (state.playing || state.waiting)) return a.pause()
   if (state.id !== id) {
-    a.src = `/calls/${id}.m4a`
+    if (!files.get(id)) warming?.abort() // the call itself is needed now, so nothing competes with it
+    a.src = files.get(id) ?? `/calls/${id}.m4a`
     progress.set(0)
     set({ ...idle, id })
   } else if (state.failed) a.load()
-  a.play().catch((e) => { if (e.name !== 'AbortError') set({ playing: false, failed: true }) })
+  set({ waiting: true })
+  a.play().catch((e) => { if (e.name !== 'AbortError') set({ playing: false, waiting: false, failed: true }) })
 }
 
 export function seek(id, share) {
@@ -81,6 +93,6 @@ const subscribe = (l) => (listeners.add(l), () => listeners.delete(l))
 export function useCall(id) {
   const s = useSyncExternalStore(subscribe, () => state)
   const mine = s.id === id
-  return { loaded: mine, playing: mine && s.playing, turn: mine ? s.turn : -1, failed: mine && s.failed }
+  return { loaded: mine, playing: mine && s.playing, busy: mine && s.waiting, turn: mine ? s.turn : -1, failed: mine && s.failed }
 }
 export const useSound = () => useSyncExternalStore(subscribe, () => state)

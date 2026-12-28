@@ -17,8 +17,25 @@ const shell = {
   },
 }
 
+/** The first screen's picture and the 3D code are asked for with the page itself, not one after the other. */
+const early = {
+  name: 'early',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html, { filename, bundle }) {
+      const [film, name] = filename.endsWith('/index.html') ? ['work', 'nexov'] : filename.endsWith('/auvia.html') ? ['story', 'auvia'] : []
+      if (!film) return
+      const tags = [['up', 'portrait'], ['wide', 'landscape']].map(([kind, way]) => ({ tag: 'link', attrs: { rel: 'preload', as: 'image', href: `/story/open-${name}-${kind}.webp`, media: `(orientation: ${way})`, fetchpriority: 'high' }, injectTo: 'head' }))
+      const chunks = Object.values(bundle ?? {}), wanted = new Set(), add = (c) => { if (c?.type === 'chunk' && !wanted.has(c.fileName)) { wanted.add(c.fileName); c.imports.forEach((f) => add(bundle[f])) } }
+      for (const file of [`/${film}.js`, ...(film === 'story' ? ['/Auvia.jsx'] : [])]) add(chunks.find((c) => c.facadeModuleId?.endsWith(`/src/site${file}`)))
+      for (const f of wanted) if (!html.includes(f)) tags.push({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${f}` }, injectTo: 'head' })
+      return tags
+    },
+  },
+}
+
 export default defineConfig({
-  plugins: [shell, react()],
+  plugins: [shell, early, react()],
   build: { rollupOptions: { input: ['index.html', 'auvia.html', 'privacy.html', 'terms.html', 'data-deletion.html', '404.html'] } },
   server: {
     port: 3000,
