@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { LiquidLogo, LiquidMark } from './Liquid.jsx'
-import Making from './Making.jsx'
+import { LiquidLogo } from './Liquid.jsx'
+import Making, { BUILDS } from './Making.jsx'
 import { calls, toggle, useCall } from './sound.js'
-import { AuviaLogo, Contact, DemoForm, EASE, FOLLOW, Footer, Head, LANG, LEGAL, Lines, Nav, PlayButton, Wave, length } from './parts.jsx'
+import { AuviaLogo, Contact, DemoForm, EASE, FOLLOW, Footer, Head, LANG, LEGAL, Lines, Nav, NexovLogo, PlayButton, Wave, length } from './parts.jsx'
 
 const ROWS = [
   { id: 'clinic', title: 'Answering the front desk', lang: 'en', end: 'Visit booked for 9:30, confirmation on WhatsApp' },
@@ -51,16 +51,17 @@ function Hello({ lang }) {
   )
 }
 
+const MENU = ['They answer, book, remind and follow up.', 'Every lead, call and visit on one board.', 'Bring a sketch. We build and launch it.', 'Cloud, data, security and payments.'].map((say, i) => [BUILDS[i][0], say, `menu-build-${i + 1}`, `#build-${i + 1}`])
 const NEEDS = ['Voice agent', 'AUVIA for a clinic', 'CRM or SaaS', 'A new idea', 'Something else']
 
 export default function Nexovai() {
   return (
     <div className="site nexovai" id="top">
       <Head path="/" title="NexovAI: AI voice agents, SaaS and custom software" />
-      <Nav home="#top" logo={<LiquidLogo />} links={[['What we build', '#build'], ['Calls', '#calls'], ['Products', '#products']]} other={['AUVIA', '/auvia']} />
+      <Nav home="#top" logo={<LiquidLogo arrive><NexovLogo /></LiquidLogo>} links={[['What we build', '#build'], ['Calls', '#calls'], ['Products', '#products'], ['AUVIA', '/auvia']]} title="What we build" list={MENU} more={[['Calls', '#calls'], ['Languages', '#languages'], ['Products', '#products'], ['AUVIA', '/auvia'], ['Contact', '#demo']]} />
       <main>
         <Making>
-          <h1>AI that runs the everyday work.</h1>
+          <h1>We build AI <span>that does the work.</span></h1>
           <p>Voice agents, SaaS and custom software, from the first idea to production.</p>
         </Making>
 
@@ -90,7 +91,7 @@ export default function Nexovai() {
               <p>Calls patients about unpaid bills, politely, and sends the payment link.</p>
               <span className="product-go">Ask about Collect</span>
             </a>
-            <a href="#build" className="product product-custom">
+            <a href="#build-1" className="product product-custom">
               <h3>Your own voice agent</h3>
               <p>Your script, your number and your systems.</p>
               <span className="product-go">See what we build</span>
@@ -118,7 +119,7 @@ export default function Nexovai() {
           </DemoForm>
         </section>
       </main>
-      <Footer mark={<LiquidMark />} columns={[['Products', [['AUVIA', '/auvia'], ['AUVIA Collect', '#demo'], ['Voice agents', '#build'], ['AI SaaS and CRM', '#build']]], FOLLOW, LEGAL]} />
+      <Footer mark={<NexovLogo />} columns={[['Products', [['AUVIA', '/auvia'], ['AUVIA Collect', '#demo'], ['Voice agents', '#build-1'], ['AI SaaS and CRM', '#build-2']]], FOLLOW, LEGAL]} />
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/rea
 import { BedDouble, CalendarDays, FileCheck2, FlaskConical, IdCard, IndianRupee, MessagesSquare, Mic, Phone, Pill, Stethoscope, Sunrise, Users } from 'lucide-react'
 import Story from './Story.jsx'
 import { calls, useCall } from './sound.js'
+import { LiquidLogo } from './Liquid.jsx'
 import { AuviaLogo, Contact, DemoForm, EASE, FOLLOW, Footer, Head, LANG, LEGAL, Lines, Nav, PlayButton, Wave, length } from './parts.jsx'
 import { MINUTE, PLANS, answers, monthly, offered } from './price.js'
 
@@ -165,11 +166,13 @@ function Prices() {
   )
 }
 
+const MENU = [['Calls', 'Answered, booked or handed to your staff.', 'menu-still-0', '#calls'], ['One login', 'Every desk on the same patient record.', 'menu-still-2', '#emr'], ['WhatsApp', 'Patients book, move and cancel in a chat.', 'menu-still-7', '#whatsapp'], ['Prices', 'Take only what you need.', 'card-collect', '#prices']]
+
 export default function Auvia() {
   return (
     <div className="site auvia" id="top">
       <Head path="/auvia" title="AUVIA: the AI receptionist and EMR for clinics" />
-      <Nav home="#top" logo={<AuviaLogo />} links={[['Calls', '#calls'], ['Clinic', '#emr'], ['Prices', '#prices']]} other={['NexovAI', '/']} />
+      <Nav home="#top" logo={<LiquidLogo><AuviaLogo /></LiquidLogo>} links={[['Calls', '#calls'], ['Clinic', '#emr'], ['Prices', '#prices'], ['NexovAI', '/']]} title="For your clinic" list={MENU} more={[['One patient’s story', '#top'], ['NexovAI', '/'], ['Contact', '#demo']]} />
       <main>
         <Story>
           <h1>Your front desk never closes.</h1>
@@ -187,7 +190,7 @@ export default function Auvia() {
 
         <OneLogin />
 
-        <section className="block pair">
+        <section className="block pair" id="whatsapp">
           <article className="pair-chat" role="group" aria-label="A patient asks on WhatsApp for Saturday, picks 11:30 AM and gets a confirmation">
             <h3>It answers on WhatsApp too.</h3>
             <p>Patients book, move and cancel in a chat.</p>

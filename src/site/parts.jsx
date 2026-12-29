@@ -1,7 +1,8 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigationType } from 'react-router-dom'
 import { motion, useTransform } from 'motion/react'
 import { Pause, Play } from 'lucide-react'
+import nexov from './nexov.svg?raw' // the plain HTML pages use the same file
 import { calls, progress, seek, stop, toggle, useCall } from './sound.js'
 
 export const LANG = { en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil', kn: 'Kannada', ml: 'Malayalam', bn: 'Bengali', pa: 'Punjabi', mr: 'Marathi', gu: 'Gujarati', or: 'Odia' }
@@ -19,7 +20,7 @@ export function Head({ title, path }) {
   return <title>{title}</title> // the rest of the head is in index.html and auvia.html, where link previews can read it
 }
 
-export const Wordmark = () => <span className="wordmark">Nexov<b>AI</b></span>
+export const NexovLogo = () => { const id = useId(); return <span dangerouslySetInnerHTML={{ __html: nexov.replaceAll('nexov-ai', id) }} /> } // each needs its own green, or the footer's changes with the menu's
 
 export const AuviaLogo = () => (
   <svg className="auvia-logo" viewBox="0 0 841 212" role="img" aria-label="AUVIA" fill="currentColor">
@@ -31,23 +32,63 @@ export const AuviaLogo = () => (
   </svg>
 )
 
-export function Nav({ home, logo, links, other }) {
-  const [past, setPast] = useState(false)
+/** A link to a section, another page of ours, or somewhere else. */
+const Go = ({ to, ...rest }) => (to.startsWith('/') && !to.includes('.') ? <Link to={to} {...rest} /> : <a href={to} {...(to.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })} {...rest} />)
+
+/** The bar at the top. "Menu" makes the same bar grow into the whole menu. `list` is [name, what it says, picture, where]; the rest are [name, where]. */
+export function Nav({ home, logo, links, title, list, more }) {
+  const [open, setOpen] = useState(false)
+  const [used, setUsed] = useState(false) // the pictures load when the menu is first wanted
+  const [on, setOn] = useState(0)
+  const box = useRef(null), button = useRef(null)
   useEffect(() => {
-    const look = () => setPast(scrollY > 60)
-    look()
-    addEventListener('scroll', look, { passive: true })
-    return () => removeEventListener('scroll', look)
-  }, [])
+    if (!open) return
+    const from = scrollY, close = () => setOpen(false)
+    const moved = () => { if (Math.abs(scrollY - from) > 80) close() }
+    const key = (e) => { if (e.key === 'Escape') { close(); button.current.focus() } }
+    const away = (e) => { if (!box.current.contains(e.target)) close() } // a tap or a Tab outside it
+    addEventListener('scroll', moved, { passive: true }); addEventListener('keydown', key); addEventListener('focusin', away)
+    return () => { removeEventListener('scroll', moved); removeEventListener('keydown', key); removeEventListener('focusin', away) }
+  }, [open])
+  const want = () => setUsed(true), leave = () => setOpen(false)
   return (
-    <header className={`nav ${past ? 'nav-past' : ''}`}>
-      <a className="nav-home" href={home} aria-label="Back to top">{logo}</a>
-      <nav aria-label="Main">
-        {links.map(([name, to]) => <a key={to} href={to}>{name}</a>)}
-        <Link to={other[1]}>{other[0]}</Link>
-      </nav>
-      <a className="btn btn-nav" href="#demo">Book a demo</a>
-    </header>
+    <>
+      <div className={`nav-dim ${open ? 'nav-dim-on' : ''}`} onClick={leave} />
+      <header className={`nav ${open ? 'nav-open' : ''}`} ref={box}>
+        <div className="nav-bar">
+          <a className="nav-home" href={home} aria-label="Back to top" onClick={leave}>{logo}</a>
+          <nav aria-label="Main" inert={open}>{links.map(([name, to]) => <Go key={to} to={to}>{name}</Go>)}</nav>
+          <button type="button" className="nav-toggle" ref={button} aria-expanded={open} aria-controls="menu" aria-label={open ? 'Close menu' : 'Menu'} onPointerEnter={want} onFocus={want} onClick={() => { want(); setOn(0); setOpen(!open) }}>
+            <span><b>Menu</b><b>Close</b></span><i />
+          </button>
+          <a className="btn btn-nav" href="#demo" onClick={leave}>Book a demo</a>
+        </div>
+        <div className="menu" id="menu" inert={!open}>
+          <div className="menu-in">
+            <nav className="menu-list" aria-label={title}>
+              <h2>{title}</h2>
+              {list.map(([name, , picture, to], i) => (
+                <Go key={name} to={to} className={i === on ? 'on' : ''} style={{ '--i': i }} onClick={leave} onFocus={() => setOn(i)} onPointerEnter={(e) => e.pointerType === 'mouse' && setOn(i)}>
+                  {name}{used && <img src={`/story/${picture}.webp`} alt="" />}
+                </Go>
+              ))}
+            </nav>
+            <nav className="menu-more" aria-label="Explore">
+              <h2>Explore</h2>
+              {more.map(([name, to], i) => <Go key={name} to={to} style={{ '--i': i + 1 }} onClick={leave}>{name}</Go>)}
+            </nav>
+            <div className="menu-tile" aria-hidden="true">
+              <div>{used && list.map(([name, , picture], i) => <img key={name} className={i === on ? 'on' : ''} src={`/story/${picture}.webp`} alt="" />)}</div>
+              <p>{list[on][1]}</p>
+            </div>
+            <div className="menu-end">
+              <Contact />
+              <p>{FOLLOW[1].map(([name, to]) => <Go key={name} to={to}>{name}</Go>)}</p>
+            </div>
+          </div>
+        </div>
+      </header>
+    </>
   )
 }
 
@@ -165,8 +206,7 @@ export function Footer({ mark, columns }) {
         {columns.map(([title, links]) => (
           <div key={title}>
             <h3>{title}</h3>
-            {links.map(([name, to]) => (to.startsWith('/') && !to.includes('.') ? <Link key={name} to={to}>{name}</Link>
-              : <a key={name} href={to} {...(to.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}>{name}</a>))}
+            {links.map(([name, to]) => <Go key={name} to={to}>{name}</Go>)}
           </div>
         ))}
       </div>

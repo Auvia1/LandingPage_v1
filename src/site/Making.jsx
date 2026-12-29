@@ -6,11 +6,11 @@ import Still from './Still.jsx'
 
 export const BUILDS = [
   ['AI voice agents', 'They answer, book, remind and follow up, in eleven languages.'],
-  ['AI SaaS and CRM', 'Software shaped around the way your team already works.'],
+  ['AI SaaS and CRM', 'Every lead, call and visit on one board, shaped around your team.'],
   ['Idea to production', 'Bring a sketch. We design it, build it and launch it.'],
   ['Technical foundation', 'Cloud, data, security and payments, ready to grow.'],
 ]
-const COUNT = BUILDS.length + 1
+const COUNT = BUILDS.length + 1, SHORT = ['Start', 'Voice agents', 'SaaS and CRM', 'Idea to production', 'Foundation']
 const OPEN = { up: [3.16, 2.9], wide: [3.5, 2.75] } // as in work.js
 
 /** The opening and the four things we build, told with one customer as you scroll. */
@@ -57,6 +57,7 @@ export default function Making({ children }) {
   const swap = { initial: { opacity: 0, y: 18, filter: 'blur(6px)' }, animate: { opacity: 1, y: 0, filter: 'blur(0px)' }, exit: { opacity: 0, y: -14, filter: 'blur(6px)' }, transition: { duration: 0.5, ease: EASE } }
   return (
     <section className="story making" ref={box} id="build" aria-label="What we build">
+      {BUILDS.map(([name], i) => <i key={name} id={`build-${i + 1}`} className="story-at" style={{ top: `calc(${(i + 1.25) / COUNT} * (100% - 100svh))` }} />)}
       <div className={`story-stage ${step ? '' : 'story-open'}`}>
         {(!whole || plain) && <Still opening={!step && 'nexov'} frame={OPEN} name={`build-${step}`} />}
         <div className="story-world" ref={host} aria-hidden="true" />
@@ -65,15 +66,15 @@ export default function Making({ children }) {
             {step === 0 ? <motion.div key="open" {...swap}>{children}
               <div className="story-do"><a className="btn btn-dark" href="#demo">Book a demo</a><button type="button" className="btn btn-clear" onClick={() => toggle('home')}>{playing || busy ? 'Pause the call' : 'Hear a call'}</button></div>
             </motion.div>
-              : <motion.div key={step} {...swap}><h2>{BUILDS[step - 1][0]}</h2><p>{BUILDS[step - 1][1]}</p></motion.div>}
+              : <motion.div key={step} {...swap}><h2>{BUILDS[step - 1][0]}. <span>{BUILDS[step - 1][1]}</span></h2></motion.div>}
           </AnimatePresence>
         </div>
         <div className="story-foot">
           {step === 1 || playing || busy ? <PlayButton id="home" name="a call about a home visit" className="story-play" /> : <i />}
           <p className="story-say">{busy ? 'Starting' : step === 1 ? (loaded ? <HomeLine turn={turn} /> : 'Hear one book a home visit') : playing && <span><span aria-hidden="true">Rohan is on the phone with a voice agent</span><span className="unseen"><HomeLine turn={turn} /></span></span>}</p>
           <ol className="story-steps">
-            {['The start', ...BUILDS.map(([name]) => name)].map((name, i) => (
-              <li key={name}><button type="button" aria-label={name} title={name} aria-current={i === step ? 'step' : undefined} onClick={() => goTo(i)}><i><b ref={(el) => { bars.current[i] = el }} /></i></button></li>
+            {SHORT.map((name, i) => (
+              <li key={name}><button type="button" aria-label={name} aria-current={i === step ? 'step' : undefined} onClick={() => goTo(i)}><i><b ref={(el) => { bars.current[i] = el }} /></i><span>{name}</span></button></li>
             ))}
           </ol>
         </div>

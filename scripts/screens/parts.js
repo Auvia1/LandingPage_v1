@@ -1,7 +1,7 @@
 // Fills the icons, bars and wallpaper of the story screens.
 import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { BadgeCheck, BedDouble, ChartNoAxesColumn, Cloud, CreditCard, Database, House, KeyRound, ListFilter, PhoneCall, Settings, CalendarDays, Camera, Check, ChevronLeft, Clock, FileCheck2, FileText, FlaskConical, Grip, MapPin, Mic, MicOff, Phone, PhoneOff, Plus, Reply, Stethoscope, Sticker, User, Users, Video, Volume2 } from 'lucide-react'
+import { Globe, MessageCircle, BadgeCheck, BedDouble, ChartNoAxesColumn, Cloud, CreditCard, Database, House, KeyRound, ListFilter, PhoneCall, Settings, CalendarDays, Camera, Check, ChevronLeft, Clock, FileCheck2, FileText, FlaskConical, Grip, MapPin, Mic, MicOff, Phone, PhoneOff, Plus, Reply, Stethoscope, Sticker, User, Users, Video, Volume2 } from 'lucide-react'
 
 const ARCH = '<path d="M30 212V120A98 98 0 0 1 226 120V212A22 22 0 0 1 182 212V120A54 54 0 0 0 74 120V212A22 22 0 0 1 30 212Z" fill="A"/><circle cx="128" cy="158" r="27" fill="B"/>'
 const arch = (size, a, b) => `<svg width="${size}" height="${size}" viewBox="20 14 216 230">${ARCH.replace('"A"', `"${a}"`).replace('"B"', `"${b}"`)}</svg>`
@@ -17,7 +17,7 @@ const ICONS = {
   read: '<svg width="17" height="11" viewBox="0 0 17 11" fill="none" stroke="#53bdeb" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"><path d="m1 6 3.300 3.300L11 1.500M8 9l.4.3 6.700-7.800"/></svg>',
   pdf: '<svg width="30" height="36" viewBox="0 0 30 36"><path d="M4 0h15l11 11v21a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z" fill="#e5484d"/><path d="M19 0l11 11H22a3 3 0 0 1-3-3Z" fill="#f7a9ab"/><text x="15" y="27" font-size="9.500" font-weight="700" fill="#fff" text-anchor="middle" font-family="system-ui">PDF</text></svg>',
   plus2: i(Plus, 26, 1.9), sticker: i(Sticker, 21, 1.6, { color: '#54656f' }), cam: i(Camera, 25, 1.7), mic2: i(Mic, 24, 1.7),
-  'n-list': i(ListFilter), 'n-call': i(PhoneCall), 'n-home': i(House), 'n-chart': i(ChartNoAxesColumn), 'n-set': i(Settings), 'n-check': i(Check, 24, 2.600), 'n-badge': i(BadgeCheck, 26, 1.900),
+  'n-list': i(ListFilter), 'n-call': i(PhoneCall), 'n-home': i(House), 'n-chart': i(ChartNoAxesColumn), 'n-set': i(Settings), 'n-chat': i(MessageCircle), 'n-web': i(Globe), 'n-check': i(Check, 24, 2.600), 'n-badge': i(BadgeCheck, 26, 1.900),
   'p-pay': i(CreditCard, 46, 1.700), 'p-lock': i(KeyRound, 46, 1.700), 'p-data': i(Database, 46, 1.700), 'p-cloud': i(Cloud, 46, 1.700),
   'a-cal': i(CalendarDays), 'a-users': i(Users), 'a-steth': i(Stethoscope), 'a-flask': i(FlaskConical), 'a-bed': i(BedDouble), 'a-file': i(FileCheck2), 'a-check': i(Check, 20, 2.600), 'a-page': i(FileText, 22, 1.700, { color: '#636b60' }),
 }

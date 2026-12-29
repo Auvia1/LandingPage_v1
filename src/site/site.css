@@ -27,11 +27,9 @@ address { font-style: normal; }
 .loading { min-height: 100vh; }
 
 /* marks */
-.wordmark { font-weight: 700; font-size: 25px; letter-spacing: -.04em; line-height: 1; color: var(--slate); }
-.wordmark b { font-weight: 700; color: var(--olive); }
-.auvia-logo { display: block; height: 25px; width: auto; color: var(--deep); }
-.nav .logo-dot { fill: var(--sprig); }
-.product .logo-dot { fill: var(--sprig); }
+.auvia-logo, .nexov-logo { display: block; height: 25px; width: auto; color: var(--deep); }
+.nexov-logo { color: #2c3242; }
+.logo-dot { fill: var(--sprig); stroke: none; }
 
 /* buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 99px; font-weight: 600; font-size: 16px; letter-spacing: -.01em; white-space: nowrap; transition: background .3s, color .3s, box-shadow .3s; }
@@ -52,15 +50,66 @@ address { font-style: normal; }
 @keyframes turn { to { rotate: 1turn; } }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* navigation: part of the picture at first, a light bar after it */
-.nav { position: fixed; z-index: 20; inset: 24px 24px auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 64px; padding: 0 10px 0 26px; border-radius: 99px; transition: background .5s, color .5s, box-shadow .5s, inset .5s var(--out); }
-.nav nav { display: flex; gap: 34px; font-size: 15.5px; font-weight: 600; }
-.nav nav a { padding: 8px 0; opacity: .86; transition: opacity .2s; }
-.nav nav a:hover { opacity: 1; }
-.nav .wordmark, .nav .wordmark b { transition: color .5s; }
-.btn-nav { min-height: 44px; padding: 0 22px; font-size: 15.5px; background: var(--deep); color: #fff; }
+/* navigation: a light bar floating over the page with a pale rim, and the same bar grows into the green menu */
+.nav { --wait: .26s; --white: 0s; --rim: 0 0 0 1px rgb(255 255 255 / .95), 0 0 0 2px rgb(27 61 34 / .07), 0 0 0 7px rgb(255 255 255 / .34); position: fixed; z-index: 20; top: 18px; left: 50%; translate: -50% 0; width: min(1020px, 100% - 36px); border-radius: 36px; background: rgb(255 255 255 / .84); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--rim), 0 22px 44px -18px rgb(18 48 26 / .36); transition: width .7s var(--out), top .5s var(--out), color .24s var(--wait), background .1s var(--white), box-shadow .5s; } /* closing, the green stays until the menu has folded */
+.nav::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: linear-gradient(120deg, #12301a, #1b4527 55%, #2f6a2a); opacity: 0; transition: opacity .24s var(--wait); }
+.nav-bar { display: flex; align-items: center; gap: 22px; height: 68px; padding: 0 10px 0 28px; }
+.nav-bar nav { display: flex; gap: 6px; margin-inline: auto; font-size: 16px; font-weight: 600; transition: opacity .24s var(--wait), visibility .24s var(--wait); }
+.nav-bar nav a { padding: 9px 16px; border-radius: 20px; transition: background .25s; }
+.nav-bar nav a:hover { background: rgb(27 61 34 / .08); }
+.nav .auvia-logo, .nav .nexov-logo { height: 37px; transition: color .24s var(--wait); }
+.nav .nexov-logo { height: 28px; }
+.nav .logo-dot, .nav stop { transition: fill .24s var(--wait), stop-color .24s var(--wait); }
+.btn-nav { min-height: 48px; padding: 0 24px; font-size: 16px; background: var(--deep); color: #fff; }
+.nav .btn-nav:not(:hover) { transition-delay: var(--wait); }
 .btn-nav:hover { background: var(--leaf); }
-.nav-past { inset: 14px 14px auto; background: rgb(255 255 255 / .88); backdrop-filter: blur(18px) saturate(1.4); color: var(--ink); box-shadow: 0 12px 34px -20px rgb(18 48 26 / .5); }
+.nav-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-inline: -8px; padding: 0 12px; border-radius: 22px; font-size: 16px; font-weight: 600; }
+.nav-toggle span { display: grid; overflow: hidden; line-height: 1.4; }
+.nav-toggle b { grid-area: 1 / 1; font-weight: 600; transition: translate .5s var(--out); }
+.nav-toggle b + b { translate: 0 110%; }
+.nav-toggle i { position: relative; width: 20px; height: 8px; }
+.nav-toggle i::before, .nav-toggle i::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; border-radius: 2px; background: currentColor; transition: translate .5s var(--out), scale .5s var(--out); transform-origin: 100% 50%; }
+.nav-toggle i::after { translate: 0 6px; }
+.nav-toggle:hover i::after { scale: .6 1; }
+.nav-open .nav-toggle b { translate: 0 -110%; }
+.nav-open .nav-toggle b + b { translate: 0 0; }
+.nav-open .nav-toggle i::before, .nav-open .nav-toggle i::after { translate: 0 3px; scale: 1; }
+
+.nav-open { --wait: 0s; --white: .2s; width: min(1160px, 100% - 36px); color: #fff; background: none; backdrop-filter: none; box-shadow: 0 50px 90px -40px rgb(10 30 16 / .7); animation: lip .9s var(--out); }
+.nav-open::before { opacity: 1; transition-duration: .06s; }
+.nav-open .nav-bar nav { opacity: 0; visibility: hidden; }
+.nav-open :is(.auvia-logo, .nexov-logo) { color: #fff; }
+.nav-open .logo-dot { fill: var(--lime); }
+.nav-open stop { stop-color: var(--lime); }
+.nav-open .btn-nav { background: var(--lime); color: var(--forest); }
+.nav-open .btn-nav:hover { background: #e2fa6d; }
+.nav-open :focus-visible { outline-color: var(--lime); }
+@keyframes lip { 0% { box-shadow: 0 0 0 0 var(--lime); } 35% { box-shadow: 0 9px 0 -1px var(--lime); } 100% { box-shadow: 0 50px 90px -40px rgb(10 30 16 / .7); } }
+.nav-dim { position: fixed; z-index: 19; inset: 0; background: rgb(18 40 24 / .34); opacity: 0; pointer-events: none; transition: opacity .5s; }
+.nav-dim-on { opacity: 1; pointer-events: auto; }
+
+.menu { display: grid; grid-template-rows: 0fr; overflow: hidden; border-radius: 0 0 32px 32px; visibility: hidden; transition: grid-template-rows .7s var(--out), visibility .4s; }
+.nav-open .menu { grid-template-rows: 1fr; visibility: visible; }
+.menu-in { min-height: 0; max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; display: grid; grid-template-columns: minmax(max-content, 1fr) 170px minmax(0, 420px); gap: 0 36px; padding-inline: 26px; }
+.menu-in::before, .menu-in::after { content: ""; grid-column: 1 / -1; height: 26px; } /* padding would keep the closed menu open */
+.menu-in::after { height: 20px; }
+.menu h2 { margin-bottom: 12px; font-size: 15px; font-weight: 500; letter-spacing: 0; line-height: 1.4; color: #a9c69a; }
+.menu-in > * > a { opacity: 0; translate: 0 16px; transition: color .3s, opacity .25s, translate .25s; }
+.nav-open .menu-in > * > a { opacity: 1; translate: 0 0; transition: color .3s, opacity .6s calc(.12s + var(--i) * 45ms), translate .8s var(--out) calc(.12s + var(--i) * 45ms); }
+.menu-list a { display: flex; align-items: center; justify-content: space-between; width: fit-content; padding: 9px 0; font-size: 35px; font-weight: 500; letter-spacing: -.034em; line-height: 1.1; color: rgb(255 255 255 / .5); }
+.menu-list a.on { color: #fff; }
+.menu-list img { display: none; }
+.menu-more a { display: block; width: fit-content; padding: 6px 0; font-size: 18px; font-weight: 600; line-height: 1.35; }
+.menu-more a:hover, .menu-end a:hover { color: var(--lime); }
+.menu-tile { align-self: start; border-radius: 22px; overflow: hidden; background: #f7faf4; color: var(--ink); }
+.menu-tile div { position: relative; height: 256px; }
+.menu-tile img { position: absolute; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.05; transition: opacity .45s, scale .9s var(--out); }
+.menu-tile img.on { opacity: 1; scale: 1; }
+.menu-tile p { padding: 13px 18px; font-size: 15.5px; font-weight: 600; line-height: 24px; }
+.menu-end { grid-column: 1 / -1; display: flex; justify-content: space-between; margin-top: 26px; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / .16); font-size: 15px; color: rgb(255 255 255 / .78); }
+.menu-end address, .menu-end p { display: flex; flex-flow: row wrap; gap: 4px 28px; margin: 0; font-size: 15px; font-weight: 500; }
+.menu-end a, .menu-end span { padding: 5px 0; transition: color .3s; }
+
 
 /* fine grain, so the wide gradients do not band */
 .grainy::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--grain); opacity: .4; }
@@ -80,6 +129,11 @@ address { font-style: normal; }
 .story-text p { margin-top: 14px; color: #42504a; max-width: 24em; }
 .story-text h2 + p { max-width: min(24em, 24vw); }
 .story-text h1 { font-size: clamp(38px, 4.3vw, 62px); line-height: 1.02; letter-spacing: -.04em; }
+.making .story-text h1 { font-size: clamp(36px, 3.75vw, 60px); line-height: 1.04; }
+.making .story-text h1 span { display: block; }
+.making .story-text h2 { font-size: clamp(27px, 2.5vw, 40px); line-height: 1.12; letter-spacing: -.034em; text-wrap: pretty; }
+.making h1 span, .making h2 span { color: #64776a; }
+.story-at { position: absolute; scroll-margin-top: -96px; }
 .story-text h1 + p { margin-top: 20px; font-size: 18px; }
 .story-open .story-text { width: min(33vw, 480px); }
 .story-do { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
@@ -100,6 +154,8 @@ address { font-style: normal; }
   .story-still img { object-position: 50% 37.5%; }
   .story-text, .story-open .story-text { left: var(--pad); right: var(--pad); top: auto; bottom: 112px; translate: none; width: auto; max-width: 520px; }
   .story-text p, .story-text h2 + p { margin-top: 8px; max-width: 24em; }
+  .making .story-text h1 { font-size: clamp(36px, 5.6vw, 60px); }
+  .making .story-text h2 { font-size: clamp(26px, 4.2vw, 40px); }
   .story-text h1 + p { margin-top: 12px; font-size: 17px; }
   .story-do { margin-top: 18px; }
   .story-foot { grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; bottom: 14px; }
@@ -111,7 +167,14 @@ address { font-style: normal; }
 /* a phone on its side */
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
   .story-text { translate: 0 -46%; }
-  .story-text h1 { font-size: 30px; }
+  .nav { top: 8px; width: calc(100% - 20px); }
+  .nav-bar { height: 52px; }
+  .nav .auvia-logo { height: 29px; } .nav .nexov-logo { height: 23px; }
+  .making .story-world, .making .story-still { top: 14px; } /* clear of the bar */
+  .nav-toggle, .btn-nav { min-height: 44px; }
+  .menu-in { max-height: calc(100dvh - 68px); }
+  .story-text h1, .making .story-text h1 { font-size: 30px; }
+  .making .story-text h2 { font-size: 22px; }
   .story-text h1 + p { margin-top: 10px; font-size: 15px; line-height: 1.4; }
   .story-do { flex-wrap: nowrap; gap: 8px; margin-top: 14px; }
   .story-do > * { min-height: 44px; padding: 0 16px; font-size: 14px; white-space: nowrap; }
@@ -120,16 +183,23 @@ address { font-style: normal; }
 }
 
 .making { height: 620vh; }
+.making .story-steps span { display: none; }
+@media (min-width: 1180px) and (min-height: 481px) { /* room to name the steps */
+  .making .story-foot { grid-template-columns: auto minmax(0, 1fr) minmax(0, 640px); }
+  .making .story-steps { gap: 14px; }
+  .making .story-steps li { flex: auto; }
+  .making .story-steps button { padding: 14px 0 4px; text-align: left; font-size: 14.5px; font-weight: 600; white-space: nowrap; color: #5b6d60; transition: color .3s; }
+  .making .story-steps span { display: block; margin-top: 9px; }
+  .making .story-steps button:hover, .making .story-steps [aria-current] { color: var(--ink); }
+}
 
-/* the wordmark, as liquid */
-.liquid { position: relative; display: inline-block; }
-.liquid-on .wordmark { opacity: 0; }
+/* the logos, as liquid */
+.liquid { position: relative; display: block; }
+.nav .liquid-on svg { opacity: 0; transition: opacity .28s; }
 .liquid canvas { position: absolute; pointer-events: none; }
 .liquid:not(.liquid-on) canvas { visibility: hidden; }
 .liquid-small { inset: -34px -10px -12px; width: calc(100% + 20px); height: calc(100% + 46px); }
 .liquid-sheet { position: fixed; z-index: 30; inset: 0; width: 100%; height: 100%; background: var(--paper); pointer-events: none; }
-.liquid-large { display: block; }
-.liquid-large canvas { inset: -30% -5% 0; width: 110%; height: 130%; }
 
 /* a call you can play */
 .lines { display: flex; flex-direction: column; gap: 18px; }
@@ -226,10 +296,7 @@ address a:hover, .footer-top a:hover { text-decoration: underline; text-underlin
 .footer-top h3 { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--mute); margin-bottom: 10px; }
 .footer-top div a { display: block; width: fit-content; padding: 4px 0; font-weight: 600; }
 .footer-mark { margin-top: clamp(40px, 6vw, 100px); -webkit-mask: linear-gradient(#000 20%, transparent 96%); mask: linear-gradient(#000 20%, transparent 96%); }
-.footer-mark:has(.wordmark) { -webkit-mask: none; mask: none; padding-bottom: 3vw; }
-.footer-mark .wordmark { display: block; font-size: 27vw; line-height: .9; margin-left: -.06em; white-space: nowrap; }
-.footer-mark .auvia-logo { width: 100%; height: auto; color: var(--deep); }
-.footer-mark .logo-dot { fill: var(--sprig); }
+.footer-mark svg { width: 100%; height: auto; }
 .footer-end { position: relative; padding: 0 0 26px; margin-top: -10px; font-size: 15px; color: #46534a; }
 
 @keyframes arrive { from { opacity: 0; } }
@@ -341,15 +408,39 @@ address a:hover, .footer-top a:hover { text-decoration: underline; text-underlin
   .row-in { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
   .total { position: relative; top: 0; }
 }
-@media (max-width: 900px) {
+@media (max-width: 1023px) {
+  .nav:not(.nav-plain) nav[aria-label="Main"] { display: none; }
+  .nav-toggle { margin-left: auto; }
+  .menu-in { grid-template-columns: 1fr 46%; gap: 0 24px; }
+  .menu-list a { font-size: 32px; }
+  .menu-more { grid-column: 1 / -1; order: 1; display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 18px; }
+  .menu-more h2 { display: none; }
+  .menu-end { order: 2; margin-top: 12px; }
+  .menu-in::after { order: 3; }
 }
+@media (max-height: 480px) and (min-width: 600px) { .menu-list a { font-size: 25px; padding: 7px 0; } .menu-tile div { height: 150px; } .menu-tile p { padding: 8px 16px; font-size: 14px; } }
 @media (max-width: 760px) {
   body { font-size: 17px; }
-  .nav { inset: 16px 16px auto; padding: 0 8px 0 18px; height: 58px; gap: 14px; }
-  .nav-past { inset: 10px 10px auto; }
-  .nav nav { margin-left: auto; font-size: 16px; }
-  .nav nav a:not(:last-child) { display: none; }
-  .btn-nav { min-height: 42px; padding: 0 16px; white-space: nowrap; }
+  .nav { top: 12px; width: calc(100% - 24px); border-radius: 31px; }
+  .nav .auvia-logo { height: 29px; } .nav .nexov-logo { height: 23px; }
+  .nav-open { width: calc(100% - 24px); }
+  .nav-bar { height: 62px; padding: 0 9px 0 18px; gap: 14px; }
+  .nav-plain nav { margin-right: 0; font-size: 16px; }
+  .nav-plain nav a:not(:last-child) { display: none; }
+  .nav-toggle { gap: 8px; font-size: 15px; }
+  .menu { border-radius: 0 0 31px 31px; }
+  .menu-in { display: block; max-height: calc(100vh - 82px); max-height: calc(100dvh - 82px); padding-inline: 18px; }
+  .menu-in::before, .menu-in::after { display: block; height: 14px; }
+  .menu-list a { width: auto; padding: 8px 0; font-size: 25px; color: #fff; border-top: 1px solid rgb(255 255 255 / .14); }
+  .menu-list img { display: block; width: 92px; height: 58px; border-radius: 12px; object-fit: cover; }
+  .menu-tile { display: none; }
+  .menu-more { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin-top: 8px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / .14); }
+  .menu-more h2 { display: block; grid-column: 1 / -1; margin-bottom: 4px; }
+  .menu-more a { padding: 8px 0; }
+  .menu-end { display: block; margin-top: 10px; padding-top: 10px; }
+  .menu-end address, .menu-end p { gap: 0 20px; }
+  .menu-end a { padding: 8px 0; }
+  .btn-nav { min-height: 44px; padding: 0 16px; font-size: 15.5px; white-space: nowrap; }
   .block-head, .hellos, .products, .pair, .footer-top { grid-template-columns: minmax(0, 1fr); }
   .footer-top { grid-template-columns: 1fr 1fr; }
   .languages, .login { margin-inline: 8px; border-radius: 26px; padding-inline: 20px; }
@@ -374,7 +465,9 @@ address a:hover, .footer-top a:hover { text-decoration: underline; text-underlin
   .arch-centre { width: 62%; }
   .arch-centre p { font-size: 16px; }
 }
-@media (max-width: 350px) { .nav nav { display: none; } }
+@media (max-width: 430px) { .nav-toggle span, .nav-plain nav { display: none; } .nav-plain .btn-nav { margin-left: auto; } }
+@media (max-width: 380px) { .nav-bar { gap: 12px; padding-left: 16px; } .nav .auvia-logo { height: 27px; } .nav .nexov-logo { height: 21px; } .btn-nav { padding: 0 13px; font-size: 14.5px; } }
+@media (max-width: 350px) { .nav .auvia-logo { height: 23px; } .nav .nexov-logo { height: 18px; } .btn-nav { padding: 0 11px; font-size: 14px; } .menu-list a { font-size: 21px; } .menu-list img { width: 72px; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }

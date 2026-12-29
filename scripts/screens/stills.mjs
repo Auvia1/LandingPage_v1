@@ -43,6 +43,7 @@ try {
       for (const [file, show] of each) {
         await run(`${show}; new Promise((r) => requestAnimationFrame(() => { ${show}; requestAnimationFrame(r) }))`)
         save(file + tag, (await send('Page.captureScreenshot', { format: 'webp', quality: tag ? 78 : 84 })).data)
+        if (!tag && /build-[1-4]|still-[027]/.test(file)) save(`menu-${file}`, (await send('Page.captureScreenshot', { format: 'webp', quality: 80, clip: { x: 540, y: 160, width: 900, height: 549, scale: 0.7 } })).data) // for the menu
       }
     }
   }

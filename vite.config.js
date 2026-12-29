@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-/** Plain HTML pages: <!--head-->, <!--top--> and <!--foot--> are shared, and <!--contents--> lists the page's own h2s. */
+/** Plain HTML pages: <!--head-->, <!--top--> and <!--foot--> are shared, <!--logo--> is ours, and <!--contents--> lists the page's own h2s. */
 const shell = {
   name: 'shell',
   transformIndexHtml: {
@@ -11,6 +11,7 @@ const shell = {
       const list = []
       return html
         .replace(/<!--(head|top|foot)-->/g, (_, part) => readFileSync(new URL(`./src/site/shell/${part}.html`, import.meta.url), 'utf8').trim())
+        .replaceAll('<!--logo-->', () => readFileSync(new URL('./src/site/nexov.svg', import.meta.url), 'utf8').trim())
         .replace(/<h2>(.+?)<\/h2>/g, (_, name) => { const id = name.toLowerCase().replace(/[^a-z]+/g, '-'); list.push(`<li><a href="#${id}">${name}</a></li>`); return `<h2 id="${id}">${name}</h2>` })
         .replace('<!--contents-->', () => `<nav class="legal-list" aria-label="On this page"><ol>${list.join('')}</ol></nav>`)
     },

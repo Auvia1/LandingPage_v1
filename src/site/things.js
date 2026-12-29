@@ -1,5 +1,5 @@
 // The objects in the AUVIA story, in tenths of a metre: a phone is 1.5 tall.
-import { AdditiveBlending, BackSide, BoxGeometry, BufferAttribute, CanvasTexture, CapsuleGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, FrontSide, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, Path, PlaneGeometry, RepeatWrapping, Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace, Vector2 } from 'three'
+import { AdditiveBlending, BackSide, BufferAttribute, CanvasTexture, CapsuleGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, FrontSide, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, Path, PlaneGeometry, RepeatWrapping, ShadowMaterial, Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace, Vector2 } from 'three'
 import places from './screens.json'
 
 export { places }
@@ -142,32 +142,25 @@ export function bubble({ text, name, mark, dark }, renderer) {
   return it
 }
 
-/** An open laptop. Its origin is the middle of the screen when the lid stands straight up. */
-export function laptop(map) {
-  const it = new Group(), W = 2.74, H = 1.78, L = 1.84, foot = -H / 2 - 0.03
-  const metal = new MeshPhysicalMaterial({ color: '#a3aaa3', metalness: 1, roughness: 0.38 }), black = new MeshPhysicalMaterial({ color: '#0b0d0b', roughness: 0.5, clearcoat: 0.3 })
-  const lid = new Group(); lid.position.y = foot; it.add(lid)
-  put(lid, slab(W, H, 0.09, 0.034, 0.012), metal, [0, H / 2 + 0.03, 0]).castShadow = true
-  put(lid, face(W - 0.018, H - 0.018, 0.082), black, [0, H / 2 + 0.03, 0.0182])
-  put(lid, face(2.62, 1.6375, 0.035), only(new MeshBasicMaterial({ map })), [0, H / 2 + 0.03, 0.0196])
-  put(lid, face(W - 0.018, H - 0.018, 0.082), glass(), [0, H / 2 + 0.03, 0.022]).renderOrder = 2
-  const deck = new Group(); deck.position.set(0, foot - 0.03, L / 2 + 0.02); deck.rotation.x = -Math.PI / 2; it.add(deck)
-  put(deck, slab(W, L, 0.09, 0.062, 0.02), metal).castShadow = true
-  put(deck, face(2.42, 0.96, 0.03), new MeshPhysicalMaterial({ color: '#3b413c', roughness: 0.6 }), [0, 0.33, 0.0316])
-  put(deck, face(0.96, 0.6, 0.035), new MeshPhysicalMaterial({ color: '#949b94', metalness: 1, roughness: 0.3 }), [0, -0.52, 0.0318])
-  const keys = [], line = (y, tall, widths) => { const gap = 0.018, unit = (2.38 - gap * (widths.length - 1)) / widths.reduce((a, b) => a + b); let x = -1.19; for (const w of widths) { keys.push([x + (w * unit) / 2, y, w * unit, tall]); x += w * unit + gap } }
-  const one = (n) => Array(n).fill(1)
-  line(0.765, 0.075, one(14)); line(0.63, 0.155, [...one(13), 1.5]); line(0.457, 0.155, [1.5, ...one(13)]); line(0.284, 0.155, [1.8, ...one(11), 1.8]); line(0.111, 0.155, [2.3, ...one(10), 2.3]); line(-0.062, 0.155, [1, 1, 1, 1.25, 5.6, 1.25, 1, 1, 1, 1])
-  const all = new InstancedMesh(new BoxGeometry(1, 1, 0.018), black, keys.length); keys.forEach(([x, y, w, h], i) => all.setMatrixAt(i, new Matrix4().makeScale(w, h, 1).setPosition(x, y, 0.04))); deck.add(all)
-  it.userData.open = (k) => { lid.rotation.x = Math.PI / 2 * (1 - k) - 0.24 * k } // 0 closed, 1 open
+/** A picture in its true colours that still takes a shadow. */
+function printed(it, map, size, z) {
+  put(it, face(...size), only(new MeshBasicMaterial({ map })), [0, 0, z])
+  put(it, face(...size), new ShadowMaterial({ color: '#0d2516', opacity: 0.3 }), [0, 0, z + 0.002]).receiveShadow = true
+}
+
+/** A flat panel with a picture on its face: a lead's card, or a layer of what an app stands on. */
+export function tile(map, colour, [W, H], r = 0.05, deep = 0.03) {
+  const it = new Group(), body = put(it, slab(W, H, r, deep, deep * 0.3), new MeshPhysicalMaterial({ color: colour, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.25 })); body.castShadow = body.receiveShadow = true
+  printed(it, map, [W - deep * 0.3, H - deep * 0.3, r - deep * 0.1], deep / 2 + 0.0012)
   return it
 }
 
-/** A flat panel with a picture on it. */
-export function plate(map, colour) {
-  const it = new Group(), W = 2, H = 0.8
-  const body = put(it, slab(W, H, 0.075, 0.05, 0.014), new MeshPhysicalMaterial({ color: colour, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.25 })); body.castShadow = body.receiveShadow = true
-  put(it, face(W - 0.012, H - 0.012, 0.07), new MeshPhysicalMaterial({ map, roughness: 0.5, envMapIntensity: 0.7 }), [0, 0, 0.0262]).receiveShadow = true
+/** The leads board, 1440 by 900 points on a slab 3.36 wide. Things lying on it leave a shadow. */
+export const BOARD = [3.36, 2.1]
+export function board(map) {
+  const it = new Group(), [w, h] = BOARD, D = 0.07
+  put(it, slab(w + 0.05, h + 0.05, 0.12, D, 0.018), new MeshPhysicalMaterial({ color: '#dfe5dc', metalness: 0.35, roughness: 0.28, clearcoat: 0.8 })).castShadow = true
+  printed(it, map, [w, h, 0.095], D / 2 + 0.0014)
   return it
 }
 
