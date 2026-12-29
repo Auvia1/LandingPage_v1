@@ -33,13 +33,13 @@ try {
     const bytes = new Uint8Array(await (await s.convertToBlob({ type: 'image/webp', quality: 0.82 })).arrayBuffer()); let t = ''; for (const v of bytes) t += String.fromCharCode(v); return btoa(t)
   })()`)
   for (const [kind, w, h, d, ...rest] of [['up', 1390, 1400, 1, [3.5, 3.2], 1100], ['wide', 1440, 900, 2, [4.4, 3.4], 1700]]) {
-    for (const [name, page, ready, draw, frame] of [['auvia', 'film', '!!document.body?.dataset.ready', 'film.render(0)', { up: [2.3, 2.3], wide: [2.3, 2.3] }], ['nexov', 'work', '!!window.step', 'at(0, 12.4)', { up: [3.16, 2.9], wide: [3.5, 2.75] }]]) {
+    for (const [name, page, ready, draw, frame] of [['auvia', 'film', '!!document.body?.dataset.ready', 'film.render(0)', { up: [2.3, 2.3], wide: [2.3, 2.3] }], ['nexov', 'work', '!!window.step', 'at(0, film.start)', { up: [3.16, 2.9], wide: [3.5, 2.75] }]]) {
       await size(w, h, d); await send('Page.navigate', { url: `http://localhost:5188/scripts/screens/${page}.html` }); await wait(1200)
       for (let i = 0; i < 100 && !(await run(ready)); i++) await wait(250)
       save(`open-${name}-${kind}`, await cut(draw, frame[kind], ...rest))
       const tag = kind === 'up' ? '-up' : ''
       await size(...(tag ? [430, 932, 2] : [1440, 900, 1.4])); await wait(300)
-      const each = page === 'film' ? (await run(`import('/src/site/story.js').then((m) => m.HOLD)`)).map((t, i) => [`still-${i}`, `film.render(${t})`]) : [0, 1, 2, 3, 4].map((i) => [`build-${i}`, i ? `step(${i})` : 'at(0, 12.4)'])
+      const each = page === 'film' ? (await run('film.hold')).map((t, i) => [`still-${i}`, `film.render(${t})`]) : [0, 1, 2, 3, 4].map((i) => [`build-${i}`, i ? `step(${i})` : 'at(0, film.start)'])
       for (const [file, show] of each) {
         await run(`${show}; new Promise((r) => requestAnimationFrame(() => { ${show}; requestAnimationFrame(r) }))`)
         save(file + tag, (await send('Page.captureScreenshot', { format: 'webp', quality: tag ? 78 : 84 })).data)

@@ -1,6 +1,8 @@
 // One patient's stay, told with the things that carry his name. Everything is a function of the story's time, so sound and scroll can both drive it.
+// Times in this file are the picture's (see shot.js); render() is given the sound's.
 import { Euler, Group, Mesh, Object3D, PlaneGeometry, Quaternion, ShadowMaterial, Vector3 } from 'three'
 import { above, area as part, backdrop, clamp, ease, land, mix, place, pose, spare, studio } from './studio.js'
+import { journeyShot } from './shot.js'
 import { arch, blister, bubble, card, flat, pen, phone, places, screen, sheet, strip, tablet, tube } from './things.js'
 
 export const EDGE = '#dde4da' // the page colour round the film
@@ -20,7 +22,7 @@ const PACK_B = [[72.8, [1.8, 2.8, -0.3, 0.6, -0.6, -1.2, 1]], [75.6, [0.46, 0.42
 const CARD = [[84.9, [2.3, -1.3, 1.2, -0.8, -0.9, 0.6, 1]], [86.4, [0.42, -0.2, 0.75, -0.2, 0.24, 0.1, 1]], [87.1, [0.32, -0.14, 0.72, -0.18, 0.3, 0.06, 1]]]
 const SHEET = [[90, [1.5, -3.3, 0, -1.1, -0.4, 0.5, 0.7]], [93, [0, 0, 0, -0.24, -0.22, 0.045, 0.7]], [96, [-0.22, 0.66, 0.1, -0.3, -0.16, 0.05, 1]], [98.8, [-0.22, 0.66, 0.1, -0.28, -0.1, 0.04, 1]], [101.2, [0, 0.04, 0, -0.2, 0.1, 0, 0.7]]]
 /** The moment that best shows each step, for people who prefer no movement. */
-export const HOLD = [9, 35, 56.85, 66, 77, 89.95, 98.4, 107.5]
+const HOLD = [9, 35, 56.85, 66, 77, 89.95, 98.4, 107.5]
 
 const box = new Object3D()
 /** Where a spot on a thing is in the picture: position, turn and size. */
@@ -40,12 +42,12 @@ const FACES = { a: { name: 'AUVIA', mark: 'arch', dark: true }, c: { name: 'Kira
 const HUNG = 27 // the talk is over and the phone comes close
 const arrive = (t, at) => { const k = land(t, at, at + 0.55); return { alpha: clamp((t - at) / 0.18), dy: (1 - k) * 26, grow: mix(0.9, 1, k) } }
 
-function paintPhone(b, t) {
+function paintPhone(b, t, talked) { // talked: seconds since AUVIA picked up
   const { g } = b
   if (t < 31.7) {
     b.base('call')
     g.fillStyle = 'rgb(255 255 255 / .74)'; g.font = `400 20px ${SF}`; g.textAlign = 'center'
-    g.fillText(t < 2.6 ? 'calling…' : clock(t - 2.6), b.w / 2, 176)
+    g.fillText(t < 2.6 ? 'calling…' : clock(talked), b.w / 2, 176)
     const k = land(t, 28.7, 29.3) - ease(t, 30.9, 31.2)
     if (k > 0) b.part('call', 'banner', { dy: (k - 1) * 150 })
   }
@@ -79,12 +81,13 @@ function paintTablet(b, t, loud) {
 function paintSummary(b, t) { b.base('summary'); b.part('summary', 'sign', { wipe: clamp((t - 95.6) / 2.2) }) }
 
 /** `story` is the call's entry in calls.json. */
-export async function openStory(host, story) {
+export async function openStory(host, call) {
+  const story = journeyShot(call)
   const s = studio(host), { renderer, scene, camera } = s
   try {
     const onPhone = await screen(['call', 'chat', 'later'], renderer, 1) // the opening needs nothing else, so it is drawn first
     let onPad, onPaper, closed = false
-    const loud = (t) => (story.env[Math.floor(t / 0.05)] ?? 0) / 99
+    const loud = (t) => (call.env[Math.floor(story.toSound(t) / 0.05)] ?? 0) / 99
     const root = new Group(); scene.add(root)
     const wall = new Mesh(new PlaneGeometry(30, 30), new ShadowMaterial({ color: '#1d3226', opacity: 0.2 })); wall.position.z = -1.25; wall.receiveShadow = true; scene.add(wall)
     const it = { arch: arch('#e3eadf'), phone: phone(onPhone.map), ...Object.fromEntries(['tablet', 'tube', 'report', 'a', 'b', 'card', 'sheet', 'pen', 'strip'].map((n) => [n, new Group()])) } // empty until rest() brings the real ones
@@ -124,8 +127,8 @@ export async function openStory(host, story) {
     }
 
     let drawn = [0]
-    function render(t, more = {}) {
-      drawn = [t, more]
+    function render(heard, more = {}) {
+      drawn = [heard, more]; const t = story.toShot(heard)
       const { sway = 0, look = [0, 0] } = more
       show(it.arch, ARCH, t); if (t > 36.5 && t < 101) it.arch.visible = false
       show(it.phone, PHONE, t); if (t > 38.4 && t < 101.6) it.phone.visible = false
@@ -177,7 +180,8 @@ export async function openStory(host, story) {
         set(it.pen, t < 95.6 ? between(off, writing, ease(t, 94, 95.5), 0.2) : between(writing, off, ease(t, 98, 100), 0.2))
       }
 
-      if (it.phone.visible) onPhone.paint(t < 28.7 ? `c${Math.floor(t - 2.6)}` : t < 36 ? `m${Math.round(t * 40)}` : t < 100 ? 'm' : t < 104.3 ? 'l' : `r${Math.round(Math.min(t, 105.2) * 40)}`, (b) => paintPhone(b, t))
+      const talked = heard - story.toSound(2.6)
+      if (it.phone.visible) onPhone.paint(t < 28.7 ? `c${Math.floor(talked)}` : t < 36 ? `m${Math.round(t * 40)}` : t < 100 ? 'm' : t < 104.3 ? 'l' : `r${Math.round(Math.min(t, 105.2) * 40)}`, (b) => paintPhone(b, t, talked))
       if (it.tablet.visible) onPad.paint(t < 70 ? `s${Math.round(Math.min(t, 58.3) * 24)}` : `i${Math.round(clamp(t, 87.6, 90) * 30)}`, (b) => paintTablet(b, t, loud))
 
       const k = W / H < 1 ? 1 - ease(t, 0.5, 4) : 0, [oy, oh] = above(H), my = mix(area[1], oy, k), mh = mix(area[3], oh, k) // the opening has more words under it
@@ -189,13 +193,13 @@ export async function openStory(host, story) {
       renderer.render(scene, camera)
     }
     await renderer.compileAsync(scene, camera); render(0)
-    const film = { render, upto: 0, studio: s, close() { closed = true; watch.disconnect(); s.close() } } // upto: how far into the story it can be drawn so far
+    const film = { render, upto: 0, hold: HOLD.map(story.toSound), studio: s, close() { closed = true; watch.disconnect(); s.close() } } // upto: how far into the story it can be drawn so far
 
     /** Everything after the opening, a piece at a time so the page never stops answering. */
     film.rest = async () => {
       await document.fonts.load('600 15px Urbanist')
       for (const x of story.turns.filter((x) => x.to < HUNG)) { await spare(); if (closed) return; const b = bubble({ ...FACES[x.who], text: x.text }, renderer); root.add(b); b.userData.order(talk.length); talk.push({ ...x, card: b }) }
-      film.upto = HUNG
+      film.upto = story.toSound(HUNG)
       let label, band, foil, member, blood
       ;[onPad, onPaper, label, band, foil, member, blood] = await Promise.all([screen(['scribe', 'claim'], renderer), screen(['summary'], renderer), ...['label', 'band', 'foil', 'member', 'report'].map((n) => flat(n, renderer)), onPhone.more()])
       for (const [name, make] of Object.entries({ tablet: () => tablet(onPad.map), tube, report: () => sheet(blood), a: () => blister(foil), b: () => blister(foil), card: () => card(member), sheet: () => sheet(onPaper.map), pen, strip: () => strip(label, band) })) {
@@ -203,7 +207,7 @@ export async function openStory(host, story) {
         root.remove(it[name]); it[name] = make(); it[name].visible = false; root.add(it[name])
       }
       await renderer.compileAsync(scene, camera)
-      for (const t of [33, 40, 66, 76, 97]) { await spare(); if (closed) return; const now = drawn; render(t); render(...now) } // each scene once, unseen, so nothing stutters later
+      for (const t of [33, 40, 66, 76, 97]) { await spare(); if (closed) return; const now = drawn; render(story.toSound(t)); render(...now) } // each scene once, unseen, so nothing stutters later
       film.upto = Infinity
     }
     return film

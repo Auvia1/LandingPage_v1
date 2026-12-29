@@ -39,10 +39,10 @@ export default function Story({ children }) {
 
   useEffect(() => {
     let film, frame, gone = false, seen = true, before = performance.now(), put = null, look = [0, 0], aim = [0, 0]
-    import('./story.js').then(async ({ openStory, HOLD }) => {
+    import('./story.js').then(async ({ openStory }) => {
       const f = await openStory(host.current, story)
       if (gone) return f.close()
-      film = f; hold.current = HOLD; warm(ID)
+      film = f; hold.current = f.hold; warm(ID)
       await f.rest(); if (!gone) setWhole(true)
     }).catch((e) => { console.error(e); if (!gone) setPlain(true) })
 
@@ -84,7 +84,7 @@ export default function Story({ children }) {
   }
   const jump = (i) => { if (playing) seek(ID, (starts[i] + 0.02) / story.secs); else goTo(hold.current?.[i] ?? starts[i] + (ends[i] - starts[i]) * 0.55, still ? 'instant' : 'smooth') }
 
-  const [title, about] = STEPS[story.scenes[Math.max(step, 0)][0]], line = story.turns[Math.max(turn, 0)]
+  const [title, about] = STEPS[story.scenes[Math.max(step, 0)][0]], line = story.turns[Math.max(turn, 0)], onCall = line.from < starts[1]
   const swap = { initial: { opacity: 0, y: 18, filter: 'blur(6px)' }, animate: { opacity: 1, y: 0, filter: 'blur(0px)' }, exit: { opacity: 0, y: -14, filter: 'blur(6px)' }, transition: { duration: 0.5, ease: EASE } }
   return (
     <section className="story" ref={box} aria-label="One patient, from the first call to the follow-up">
@@ -101,7 +101,7 @@ export default function Story({ children }) {
           <button type="button" className={`play story-play ${busy ? 'play-busy' : ''}`} onClick={play} aria-label={playing || busy ? 'Pause the story' : 'Play the story with sound'}>{playing || busy ? <Pause fill="currentColor" strokeWidth={0} /> : <Play fill="currentColor" strokeWidth={0} />}</button>
           <p className="story-say">
             {failed ? 'The sound did not load. Press play to try again.'
-              : busy ? 'Starting' : playing ? <AnimatePresence mode="wait" initial={false}><motion.span key={line.to < 27 && turn >= 0 ? 'talk' : turn} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>{turn < 0 ? 'Ringing' : line.to < 27 ? <><span aria-hidden="true">Kiran is on the phone with AUVIA</span><span className="unseen">{NAMES[line.who]}: {line.text}</span></> : <><b>{NAMES[line.who]}</b> {line.text}</>}</motion.span></AnimatePresence>
+              : busy ? 'Starting' : playing ? <AnimatePresence mode="wait" initial={false}><motion.span key={onCall && turn >= 0 ? 'talk' : turn} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>{turn < 0 ? 'Ringing' : onCall ? <><span aria-hidden="true">Kiran is on the phone with AUVIA</span><span className="unseen">{NAMES[line.who]}: {line.text}</span></> : <><b>{NAMES[line.who]}</b> {line.text}</>}</motion.span></AnimatePresence>
               : <>Play with sound <small>{length(ID)}</small></>}
           </p>
           <ol className="story-steps">

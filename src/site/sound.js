@@ -53,13 +53,14 @@ function element() {
 /** Seconds into the loaded call. */
 export const now = () => audio?.currentTime ?? 0
 
+const address = (id) => `/calls/${id}.m4a?v=${calls[id].v}` // a new recording gets a new address, so old sound never plays under new words
 const files = new Map()
 let warming
 /** Fetches a call before it is asked for, so the first press plays at once. Phones do not do this by themselves. */
 export async function warm(id) {
   if (files.has(id) || navigator.connection?.saveData) return
   files.set(id, null); warming = new AbortController()
-  try { const r = await fetch(`/calls/${id}.m4a`, { priority: 'low', signal: warming.signal }); if (r.ok) files.set(id, URL.createObjectURL(await r.blob())) } catch { files.delete(id) }
+  try { const r = await fetch(address(id), { priority: 'low', signal: warming.signal }); if (r.ok) files.set(id, URL.createObjectURL(await r.blob())) } catch { files.delete(id) }
 }
 
 export function toggle(id) {
@@ -67,7 +68,7 @@ export function toggle(id) {
   if (state.id === id && (state.playing || state.waiting)) return a.pause()
   if (state.id !== id) {
     if (!files.get(id)) warming?.abort() // the call itself is needed now, so nothing competes with it
-    a.src = files.get(id) ?? `/calls/${id}.m4a`
+    a.src = files.get(id) ?? address(id)
     progress.set(0)
     set({ ...idle, id })
   } else if (state.failed) a.load()

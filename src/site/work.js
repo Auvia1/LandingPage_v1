@@ -2,6 +2,7 @@
 import { BufferGeometry, Euler, Group, LineDashedMaterial, LineSegments, Mesh, Object3D, PlaneGeometry, Quaternion, ShadowMaterial, Vector3 } from 'three'
 import { above, area as part, backdrop, clamp, ease, land, mix, place, pose, spare, studio } from './studio.js'
 import { BOARD, board, bubble, display, flat, pen, phone, places, screen, sheet, tile } from './things.js'
+import { homeShot } from './shot.js'
 import { voice } from './fibres.js'
 
 // Time runs 0 to 5, one for each step. A step is settled from its own number to about .5 after it.
@@ -17,7 +18,7 @@ const CARDS = [['divya', '#1a4427', 0, 0, 0.06], ['imran', '#fdfefc', 0, 1, 0.05
 const CARD = [(372 / 1440) * BOARD[0], (188 / 1440) * BOARD[0]]
 const seat = (column, row) => [((336 + column * 420) / 1440 - 0.5) * BOARD[0], (0.5 - (334 + row * 202) / 900) * BOARD[1]]
 
-// The opening runs by its own clock, in seconds: the call, what it puts in the week, what the month comes to, and round again. While the sound plays, the call's own time is the clock.
+// The opening runs by its own clock, in seconds: the call, what it puts in the week, what the month comes to, and round again. While the sound plays, the call is the clock. Times here are the picture's (see shot.js).
 const ROUND = 34, START = 12.4 // it begins at its best moment, which is also the still picture's
 const TOLD = [3.2, 6.4, 10.3, 15.6], SENT = 18.3, FLY = 1.15 // when the call says each thing, and how long it takes to reach the screen
 const TO_WEEK = [20.4, 21.7], TO_MONTH = [25.8, 27.1], BACK = [32.6, 33.9]
@@ -52,7 +53,8 @@ const SF = '-apple-system, "SF Pro Text", system-ui, sans-serif'
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 /** `ear(i)` gives the loudness heard i steps ago; `call` is the entry in calls.json. */
-export async function openWork(host, ear, call, edge) {
+export async function openWork(host, ear, sound, edge) {
+  const call = homeShot(sound)
   const s = studio(host), { renderer, scene, camera } = s
   try {
     await document.fonts.load('600 20px Urbanist')
@@ -65,7 +67,7 @@ export async function openWork(host, ear, call, edge) {
     const it = { display: display(onDisplay.map), phone: phone(onPhone.map), ...Object.fromEntries(['board', 'paper', 'pen', 'voice', 'stack'].map((n) => [n, new Group()])) }, cards = CARDS.map(() => new Group()), layers = LAYERS.map(() => new Group()) // empty until rest() brings the real ones
     root.add(...Object.values(it))
     const facts = ['3 bedroom home', 'Under ₹1 crore', 'Sixth floor', 'Saturday, 11 AM'].map((text) => bubble({ text }, renderer)); root.add(...facts)
-    const loud = (at) => (at < 0 || at > call.secs ? 0 : (call.env[Math.floor(at / 0.05)] ?? 0) / 99)
+    const loud = (at) => (at < 0 || at > call.secs ? 0 : (sound.env[Math.floor(call.toSound(at) / 0.05)] ?? 0) / 99)
 
     function words(g, text, x, y, wide, tall, lit) { // wraps, and lights the words up as they are said
       let dx = 0, dy = 0, seen = 0
@@ -75,7 +77,7 @@ export async function openWork(host, ear, call, edge) {
     function paintCall(b, c) {
       const { g } = b, at = Math.min(c, call.secs), turn = call.turns.findLast((x) => at >= x.from - 0.1)
       b.base('desk')
-      g.fillStyle = '#d3f04a'; g.font = '600 30px Urbanist, sans-serif'; g.textAlign = 'right'; g.fillText(clock(at), 744, 196); g.textAlign = 'left'
+      g.fillStyle = '#d3f04a'; g.font = '600 30px Urbanist, sans-serif'; g.textAlign = 'right'; g.fillText(clock(call.toSound(at)), 744, 196); g.textAlign = 'left'
       for (let i = 0; i < 48; i++) { const h = 7 + loud(at - (47 - i) * 0.075) ** 1.25 * 190; g.globalAlpha = 0.25 + (i / 47) * 0.75; g.beginPath(); g.roundRect(182 + i * 11.9, 388 - h / 2, 6, h, 3); g.fill() }
       g.globalAlpha = 1
       if (turn) { g.fillStyle = '#a9c69a'; g.font = '500 23px Urbanist, sans-serif'; g.fillText(turn.who === 'a' ? 'Agent' : 'Rohan', 182, 582); g.fillStyle = '#fff'; g.font = '500 38px Urbanist, sans-serif'; words(g, turn.text, 182, 638, 560, 50, (at - turn.from) / (turn.to - turn.from) + 0.03) }
@@ -104,7 +106,7 @@ export async function openWork(host, ear, call, edge) {
     function paintPhone(b, t, c, from, back) {
       const { g } = b
       if (t < 2) {
-        b.base('homecall'); g.fillStyle = 'rgb(255 255 255 / .74)'; g.font = `400 20px ${SF}`; g.textAlign = 'center'; g.fillText(clock(Math.min(c, call.secs)), b.w / 2, 176); g.textAlign = 'left'
+        b.base('homecall'); g.fillStyle = 'rgb(255 255 255 / .74)'; g.font = `400 20px ${SF}`; g.textAlign = 'center'; g.fillText(clock(call.toSound(Math.min(c, call.secs))), b.w / 2, 176); g.textAlign = 'left'
         const lock = from && c < 19 ? [from, 1 - back] : [c, 1], over = ease(lock[0], 19.6, 20.1) * (1 - ease(lock[0], 33.2, 33.8)) * lock[1]; if (over > 0) { b.base('homelock', over); const k = land(lock[0], 20.3, 21); b.part('homelock', 'banner', { alpha: clamp((lock[0] - 20.3) / 0.2) * over, dy: (1 - k) * -40, grow: mix(0.92, 1, k) }) }
         return
       }
@@ -130,7 +132,7 @@ export async function openWork(host, ear, call, edge) {
       drawn = [t, seconds, look, heard]
       const upright = W / H < 1, leave = ease(t, 0.45, 0.85)
       const was = c
-      c = heard ?? (c + clamp(seconds - (before ?? seconds), 0, 0.1)) % ROUND; before = seconds
+      c = heard != null ? call.toShot(heard) : (c + clamp(seconds - (before ?? seconds), 0, 0.1)) % ROUND; before = seconds
       if (heard != null && Math.abs(c - was) > 1) turn = { from: was, at: seconds }
       const back = turn ? ease(seconds, turn.at, turn.at + 0.8) : 1; if (back >= 1) turn = null
       if (c > call.secs && c > film.upto * 100) c = START // the other pages are still loading
@@ -195,7 +197,7 @@ export async function openWork(host, ear, call, edge) {
       })
       renderer.render(scene, camera)
     }
-    const film = { render, upto: 0, studio: s, close() { closed = true; watch.disconnect(); it.voice.customDepthMaterial?.dispose(); s.close() } } // upto: the last step that can be drawn so far
+    const film = { render, upto: 0, start: call.toSound(START), studio: s, close() { closed = true; watch.disconnect(); it.voice.customDepthMaterial?.dispose(); s.close() } } // upto: the last step that can be drawn so far
     await renderer.compileAsync(scene, camera); render(0, 0)
 
     /** Everything after the opening, a piece at a time so the page never stops answering. */
