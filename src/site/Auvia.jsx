@@ -166,7 +166,7 @@ function Prices() {
   )
 }
 
-const MENU = [['Calls', 'Answered, booked or handed to your staff.', 'menu-still-0', '#calls'], ['One login', 'Every desk on the same patient record.', 'menu-still-2', '#emr'], ['WhatsApp', 'Patients book, move and cancel in a chat.', 'menu-still-7', '#whatsapp'], ['Prices', 'Take only what you need.', 'card-collect', '#prices']]
+const MENU = [['Calls', 'Answered, booked or handed to your staff.', '#calls'], ['One login', 'Every desk on the same patient record.', '#emr'], ['WhatsApp', 'Patients book, move and cancel in a chat.', '#whatsapp'], ['Prices', 'Take only what you need.', '#prices']]
 
 export default function Auvia() {
   return (

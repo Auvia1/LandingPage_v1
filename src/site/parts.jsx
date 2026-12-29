@@ -32,14 +32,12 @@ export const AuviaLogo = () => (
   </svg>
 )
 
-/** A link to a section, another page of ours, or somewhere else. */
-const Go = ({ to, ...rest }) => (to.startsWith('/') && !to.includes('.') ? <Link to={to} {...rest} /> : <a href={to} {...(to.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })} {...rest} />)
+/** A link to a section, another page of ours, or somewhere else. Only the two main pages open without loading; the legal pages are plain HTML. */
+const Go = ({ to, ...rest }) => (['/', '/auvia'].includes(to.split('#')[0]) ? <Link to={to} {...rest} /> : <a href={to} {...(to.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })} {...rest} />)
 
-/** The bar at the top. "Menu" makes the same bar grow into the whole menu. `list` is [name, what it says, picture, where]; the rest are [name, where]. */
+/** The bar at the top. "Menu" makes the same bar grow into the whole menu. `list` is [name, what it says, where]; the rest are [name, where]. */
 export function Nav({ home, logo, links, title, list, more }) {
   const [open, setOpen] = useState(false)
-  const [used, setUsed] = useState(false) // the pictures load when the menu is first wanted
-  const [on, setOn] = useState(0)
   const box = useRef(null), button = useRef(null)
   useEffect(() => {
     if (!open) return
@@ -50,7 +48,7 @@ export function Nav({ home, logo, links, title, list, more }) {
     addEventListener('scroll', moved, { passive: true }); addEventListener('keydown', key); addEventListener('focusin', away)
     return () => { removeEventListener('scroll', moved); removeEventListener('keydown', key); removeEventListener('focusin', away) }
   }, [open])
-  const want = () => setUsed(true), leave = () => setOpen(false)
+  const leave = () => setOpen(false)
   return (
     <>
       <div className={`nav-dim ${open ? 'nav-dim-on' : ''}`} onClick={leave} />
@@ -58,7 +56,7 @@ export function Nav({ home, logo, links, title, list, more }) {
         <div className="nav-bar">
           <a className="nav-home" href={home} aria-label="Back to top" onClick={leave}>{logo}</a>
           <nav aria-label="Main" inert={open}>{links.map(([name, to]) => <Go key={to} to={to}>{name}</Go>)}</nav>
-          <button type="button" className="nav-toggle" ref={button} aria-expanded={open} aria-controls="menu" aria-label={open ? 'Close menu' : 'Menu'} onPointerEnter={want} onFocus={want} onClick={() => { want(); setOn(0); setOpen(!open) }}>
+          <button type="button" className="nav-toggle" ref={button} aria-expanded={open} aria-controls="menu" aria-label={open ? 'Close menu' : 'Menu'} onClick={() => setOpen(!open)}>
             <span><b>Menu</b><b>Close</b></span><i />
           </button>
           <a className="btn btn-nav" href="#demo" onClick={leave}>Book a demo</a>
@@ -67,20 +65,12 @@ export function Nav({ home, logo, links, title, list, more }) {
           <div className="menu-in">
             <nav className="menu-list" aria-label={title}>
               <h2>{title}</h2>
-              {list.map(([name, , picture, to], i) => (
-                <Go key={name} to={to} className={i === on ? 'on' : ''} style={{ '--i': i }} onClick={leave} onFocus={() => setOn(i)} onPointerEnter={(e) => e.pointerType === 'mouse' && setOn(i)}>
-                  {name}{used && <img src={`/story/${picture}.webp`} alt="" />}
-                </Go>
-              ))}
+              {list.map(([name, say, to], i) => <Go key={name} to={to} style={{ '--i': i }} onClick={leave}><b>{name}</b><small>{say}</small></Go>)}
             </nav>
             <nav className="menu-more" aria-label="Explore">
               <h2>Explore</h2>
-              {more.map(([name, to], i) => <Go key={name} to={to} style={{ '--i': i + 1 }} onClick={leave}>{name}</Go>)}
+              {more.map(([name, to], i) => <Go key={name} to={to} style={{ '--i': i + 2 }} onClick={leave}>{name}</Go>)}
             </nav>
-            <div className="menu-tile" aria-hidden="true">
-              <div>{used && list.map(([name, , picture], i) => <img key={name} className={i === on ? 'on' : ''} src={`/story/${picture}.webp`} alt="" />)}</div>
-              <p>{list[on][1]}</p>
-            </div>
             <div className="menu-end">
               <Contact />
               <p>{FOLLOW[1].map(([name, to]) => <Go key={name} to={to}>{name}</Go>)}</p>
@@ -217,4 +207,4 @@ export function Footer({ mark, columns }) {
 }
 
 export const FOLLOW = ['Follow', [['LinkedIn', 'https://www.linkedin.com/company/nexovai1/'], ['Instagram', 'https://www.instagram.com/nexovai_pvt_limited/']]]
-export const LEGAL = ['Legal', [['Privacy', '/privacy.html'], ['Terms', '/terms.html'], ['Data deletion', '/data-deletion.html']]]
+export const LEGAL = ['Legal', [['Privacy', '/privacy'], ['Terms', '/terms'], ['Data deletion', '/data-deletion']]]

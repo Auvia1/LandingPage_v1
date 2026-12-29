@@ -2,6 +2,9 @@
   "buildCommand": "npm install && chmod +x node_modules/.bin/* && npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm install",
+  "redirects": [
+    { "source": "/:page(auvia|privacy|terms|data-deletion).html", "destination": "/:page", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/auvia", "destination": "/auvia.html" },
     { "source": "/auvia/:path*", "destination": "/auvia.html" },

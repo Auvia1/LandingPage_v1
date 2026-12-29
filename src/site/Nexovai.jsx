@@ -51,7 +51,7 @@ function Hello({ lang }) {
   )
 }
 
-const MENU = ['They answer, book, remind and follow up.', 'Every lead, call and visit on one board.', 'Bring a sketch. We build and launch it.', 'Cloud, data, security and payments.'].map((say, i) => [BUILDS[i][0], say, `menu-build-${i + 1}`, `#build-${i + 1}`])
+const MENU = ['They answer, book, remind and follow up.', 'Every lead, call and visit on one board.', 'Bring a sketch. We build and launch it.', 'Cloud, data, security and payments.'].map((say, i) => [BUILDS[i][0], say, `#build-${i + 1}`])
 const NEEDS = ['Voice agent', 'AUVIA for a clinic', 'CRM or SaaS', 'A new idea', 'Something else']
 
 export default function Nexovai() {
